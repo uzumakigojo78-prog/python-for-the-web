@@ -362,6 +362,61 @@
       <pre class="runner-out" aria-live="polite" aria-label="Program output"><span class="muted">Output will appear here.</span></pre>
     </div>`;
   }
+  /* ---------------- live web playground (HTML / CSS / JavaScript) ---------------- */
+  // code.preview: true shows an editor + a live result in a sandboxed frame.
+  // For css or javascript, code.previewWith holds the HTML the style/script applies to.
+  const PLAYS = {};
+  const isPlayable = c => c && c.preview && ['html', 'css', 'javascript'].includes(c.lang);
+  function buildDoc(lang, src, withHtml) {
+    const bridge = `<script>(function(){var send=function(k,a){parent.postMessage({pyweb:1,k:k,t:Array.prototype.map.call(a,function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*')};var l=console.log;console.log=function(){send('log',arguments);l.apply(console,arguments)};console.error=function(){send('err',arguments)};window.onerror=function(m,s,line){send('err',[m+(line?' (line '+line+')':'')])};document.addEventListener('submit',function(e){e.preventDefault();send('log',['(The form was submitted. In this practice area nothing is sent anywhere.)'])});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&!/^#/.test(a.getAttribute('href'))){e.preventDefault();send('log',['(Link clicked: '+a.getAttribute('href')+'. Links are not followed in this practice area.)'])}})})();<\/script>`;
+    const base = '<meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;margin:12px;color:#1b2430;background:#fff}</style>';
+    if (lang === 'css') return `<!DOCTYPE html><html><head>${base}${bridge}<style>${src}</style></head><body>${withHtml || ''}</body></html>`;
+    if (lang === 'javascript') return `<!DOCTYPE html><html><head>${base}${bridge}</head><body>${withHtml || ''}<script>${src.replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
+    return /<head[\s>]/i.test(src) ? src.replace(/<head([^>]*)>/i, `<head$1>${bridge}`) : `${base}${bridge}${src}`;
+  }
+  function playground(code, title) {
+    const id = 'pg' + (++uid);
+    PLAYS[id] = code;
+    return `<div class="runner playground" id="${id}">
+      <div class="runner-head"><span>${esc(title || 'Try it live')}</span><small>Edit the ${LANG_NAMES[code.lang]}; the result updates as you type.</small></div>
+      <div class="editor-wrap"><pre aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${LANG_NAMES[code.lang]} editor. Press Escape, then Tab, to leave the editor.">${esc(code.src.replace(/\n$/, ''))}</textarea></div>
+      <div class="runner-bar"><button class="btn small secondary" type="button" data-reset>Reset code</button><span class="runner-status">Result:</span></div>
+      <iframe class="play-frame" title="Live result of the code above" sandbox="allow-scripts allow-modals"></iframe>
+      ${code.lang === 'javascript' || /<script/i.test(code.src) ? '<pre class="runner-out play-console" aria-live="polite" aria-label="Console output"><span class="muted">Console output (from console.log) appears here.</span></pre>' : ''}
+    </div>`;
+  }
+  window.addEventListener('message', e => {
+    const d = e.data; if (!d || !d.pyweb) return;
+    const frame = $$('.play-frame').find(f => f.contentWindow === e.source); if (!frame) return;
+    const out = $('.play-console', frame.parentElement); if (!out) return;
+    if (out.querySelector('.muted')) out.textContent = '';
+    const s = document.createElement('span'); if (d.k === 'err') s.className = 'err'; s.textContent = d.t + '\n'; out.appendChild(s); out.scrollTop = 1e6;
+  });
+  function mountPlayground(el) {
+    const code = PLAYS[el.id];
+    const ta = $('textarea', el), hl = $('.editor-wrap pre code', el), frame = $('.play-frame', el), out = $('.play-console', el);
+    let t;
+    const render = () => {
+      if (out) out.innerHTML = '<span class="muted">Console output (from console.log) appears here.</span>';
+      frame.srcdoc = buildDoc(code.lang, ta.value, code.previewWith);
+    };
+    const sync = () => {
+      hl.innerHTML = H.highlightLines(ta.value, code.lang).join('\n') + '\n';
+      ta.style.height = 'auto'; ta.style.height = Math.max(140, ta.value.split('\n').length * 23 + 30) + 'px';
+      clearTimeout(t); t = setTimeout(render, 400);
+    };
+    let escPressed = false;
+    ta.addEventListener('input', sync);
+    ta.addEventListener('scroll', () => { hl.parentElement.scrollLeft = ta.scrollLeft; });
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { escPressed = true; return; }
+      if (e.key === 'Tab' && !escPressed && !e.shiftKey) { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); sync(); }
+      escPressed = false;
+    });
+    $('[data-reset]', el).addEventListener('click', () => { ta.value = code.src.replace(/\n$/, ''); sync(); });
+    sync(); render();
+  }
+
   const RUNNERS = {};
   function mountRunner(el) {
     const code = RUNNERS[el.id];
@@ -545,6 +600,7 @@
       const trace = isPy && mainCode.trace ? stepper(id, mainCode) : '';
       S('run-trace', 'What happens when you run this', (trace ? md(L.walkthrough || 'Press **Next step** to walk through the program one line at a time. The highlighted line is the one Python is **about to run**. Watch the variables table: values that just changed are highlighted.') + trace : md(L.walkthrough)));
       S('output', 'Expected output', L.output != null ? `<div class="output-block"><span class="label">${isPy ? 'When you run the program, you should see:' : (Array.isArray(code) && code[0].label ? `Example output (${esc(code[0].label)}; other systems look similar):` : 'You should see something like:')}</span>${esc(L.output)}</div>` : '');
+      if (isPlayable(mainCode)) S('try-run', 'Try it live', `<p>Change something (a word, a colour, a number) and watch the result update. Predict what will happen first, then check.</p>` + playground(mainCode, mainCode.file ? 'Edit ' + mainCode.file : 'Try it live'));
       if (isPy && mainCode.run) S('try-run', 'Run it yourself', `<p>This is real Python running in your browser. Change something (a name, a number), predict what will happen, then press <strong>Run</strong> to check your prediction.</p>` + runner(mainCode, mainCode.file ? 'Run ' + mainCode.file : 'Run it here'));
     }
     S('mistakes', 'Common mistakes', (L.mistakes || []).length ? `<p>Errors are clues, not failures. Every programmer sees these messages daily. Learn to recognize them and they stop being scary.</p>` + L.mistakes.map(m => `
@@ -553,13 +609,13 @@
         ${m.fix ? `<p><strong>How to fix it:</strong></p>${md(m.fix)}` : ''}${m.fixed ? codeBlock(m.fixed) : ''}</div></details>`).join('') : '');
     if (L.project) {
       const P = L.project;
-      S('project', 'Mini-project: ' + P.title, md(P.md) + (P.code ? codeBlock(P.code, { annotated: true }) : '') + (P.output ? `<div class="output-block"><span class="label">Example run:</span>${esc(P.output)}</div>` : '') + (P.code && P.code.run ? runner(P.code, 'Play with ' + (P.code.file || 'the project')) : ''));
+      S('project', 'Mini-project: ' + P.title, md(P.md) + (P.code ? codeBlock(P.code, { annotated: true }) : '') + (P.output ? `<div class="output-block"><span class="label">Example run:</span>${esc(P.output)}</div>` : '') + (P.code && P.code.run ? runner(P.code, 'Play with ' + (P.code.file || 'the project')) : '') + (isPlayable(P.code) ? playground(P.code, 'Edit ' + (P.code.file || 'the project')) : ''));
     }
     if (L.exercise) {
       const E = L.exercise;
       const runnable = E.starter && E.starter.lang === 'python';
       S('exercise', 'Try it yourself', `<div class="exercise">${md(E.md)}
-        ${E.starter ? (runnable ? runner(E.starter, 'Your workspace') : codeBlock(E.starter)) : ''}
+        ${E.starter ? (runnable ? runner(E.starter, 'Your workspace') : isPlayable(E.starter) ? playground(E.starter, 'Your workspace') : codeBlock(E.starter)) : ''}
         ${(E.hints || []).map((h, i) => `<details class="hint"><summary>Hint ${i + 1}</summary>${md(h)}</details>`).join('')}
         ${E.solution ? `<details class="solution"><summary>Show a solution</summary><p>Try on your own first. Struggling a bit is how learning sticks.</p>${codeBlock(E.solution)}${md(E.solutionMd)}${E.output ? `<div class="output-block"><span class="label">Output:</span>${esc(E.output)}</div>` : ''}</details>` : ''}</div>`);
     }
@@ -585,7 +641,8 @@
 
     const notes = mainCode && mainCode.notes ? mainCode.notes : {};
     $$('.stepper', main).forEach(el => mountStepper(el, notes));
-    $$('.runner', main).forEach(mountRunner);
+    $$('.runner:not(.playground)', main).forEach(mountRunner);
+    $$('.playground', main).forEach(mountPlayground);
     $$('.quiz', main).forEach(el => mountQuiz(el, L.quiz));
     $('#completeBtn').addEventListener('click', () => {
       const now = !progress()[id]; setComplete(id, now);

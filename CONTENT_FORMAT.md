@@ -100,6 +100,23 @@ window.LESSONS['m2-1'] = {
   Kinds: `tip`, `warn`, `why` ("Why does this work?"), `note`.
 - Simple tables: lines starting with `|`, header row, then a `|---|---|` row.
 
+## Live web playground (HTML / CSS / JavaScript)
+
+Any code object (`code`, `project.code`, `exercise.starter`) with `lang` `html`, `css` or `javascript`
+and `preview: true` gets an editable live preview in a sandboxed frame, updating as the learner types.
+
+- `lang: 'html'`: `src` is the page (a full document or a fragment).
+- `lang: 'css'`: `src` is the stylesheet; `previewWith: '<h1>...</h1>...'` is the HTML it styles.
+- `lang: 'javascript'`: `src` is the script; `previewWith` is the HTML it works on (the script runs after it).
+  `console.log(...)` output and errors appear in a console panel under the preview.
+- Form submissions and links are intercepted inside the preview (nothing is sent anywhere), and a
+  message appears in the console panel instead.
+- Mistakes for HTML/CSS/JS often have no error message: write what the learner *sees* in `error`
+  (for example "(no error: the heading is not bold)") or the browser console's real message
+  (for example `Uncaught TypeError: Cannot read properties of null (reading 'textContent')`).
+
+Module 3 diagram keys: `request-response`, `http-methods`, `html-tree`, `box-model`, `json-shape`.
+
 ## Terminal blocks
 
 `lang: 'terminal'`: lines starting with `$ ` are commands the learner types (the `$ ` is shown as a

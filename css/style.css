@@ -580,3 +580,7 @@ dl.glossary dt:target { background: var(--marker-soft); }
 .editor-wrap pre code { background: none; border: 0; padding: 0; font-size: inherit; border-radius: 0; }
 .toast { opacity: 0; visibility: hidden; transition: transform 0.25s, opacity 0.25s, visibility 0.25s; }
 .toast.show { opacity: 1; visibility: visible; }
+
+/* live web playground */
+.play-frame { display: block; width: 100%; min-height: 220px; height: 260px; border: 0; border-top: 1px solid var(--rule); background: #fff; resize: vertical; overflow: auto; }
+.play-console { border-top: 1px solid var(--rule); max-height: 180px; }

@@ -134,5 +134,50 @@
     </svg>`
   });
 
+  D['http-methods'] = () => ({
+    alt: 'Diagram: a GET request asks for a page and carries its details in the URL; a POST request sends form data in the body of the request. Both get a response with a status code.',
+    caption: 'GET asks for something (details ride along in the URL). POST sends something (the data travels in the body, out of sight of the address bar).',
+    svg: `<svg viewBox="0 0 760 230" role="img" aria-label="GET versus POST">${arrowDefs('hm-a')}
+      ${box(20, 20, 160, 80)}${text(100, 55, 'Browser')}${text(100, 78, 'reading a page', 'dg-small')}
+      ${box(20, 130, 160, 80)}${text(100, 165, 'Browser')}${text(100, 188, 'submitting a form', 'dg-small')}
+      ${box(580, 70, 160, 90, 'dg-hl')}${text(660, 110, 'Server')}${text(660, 133, 'reads method + path', 'dg-small')}
+      <path d="M185 50 L575 95" class="dg-line" marker-end="url(#hm-a)"/>${text(380, 52, 'GET /search?q=pizza', 'dg-code')}
+      <path d="M185 170 L575 140" class="dg-line" marker-end="url(#hm-a)"/>${text(380, 150, 'POST /signup', 'dg-code')}${text(380, 196, 'body: name=Ada&amp;email=ada@example.com', 'dg-small')}
+    </svg>`
+  });
+
+  D['html-tree'] = () => ({
+    alt: 'Diagram: an HTML document as a family tree. html contains head and body; head contains title; body contains h1, p and a form; the form contains an input and a button.',
+    caption: 'HTML elements nest inside each other like a family tree. Every element has one parent; the browser builds this tree to draw the page.',
+    svg: `<svg viewBox="0 0 760 260" role="img" aria-label="HTML element tree">
+      ${[['html', 380, 25, 1], ['head', 190, 95], ['body', 570, 95, 1], ['title', 190, 165], ['h1', 450, 165], ['p', 570, 165], ['form', 690, 165, 1], ['input', 630, 230], ['button', 730, 230]].map(([t, x, y, hl]) => box(x - 45, y - 18, 90, 34, hl ? 'dg-hl' : 'dg-box', 8) + text(x, y + 5, '&lt;' + t + '&gt;', 'dg-code')).join('')}
+      ${[[380, 41, 190, 77], [380, 41, 570, 77], [190, 113, 190, 147], [570, 113, 450, 147], [570, 113, 570, 147], [570, 113, 690, 147], [690, 183, 630, 212], [690, 183, 730, 212]].map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="dg-line"/>`).join('')}
+    </svg>`
+  });
+
+  D['box-model'] = () => ({
+    alt: 'Diagram: the CSS box model. From inside out: content, padding, border, margin.',
+    caption: 'Every element is a box. Padding is space inside the border; margin is space outside it, pushing other boxes away.',
+    svg: `<svg viewBox="0 0 760 260" role="img" aria-label="CSS box model">
+      <rect x="120" y="10" width="520" height="240" rx="6" class="dg-dash"/>${text(140, 34, 'margin', 'dg-small', 'start')}
+      <rect x="170" y="45" width="420" height="170" rx="6" fill="none" stroke="currentColor" stroke-width="6" class="dg-line"/>${text(190, 70, 'border', 'dg-small', 'start')}
+      <rect x="185" y="80" width="390" height="125" rx="4" class="dg-box"/>${text(205, 103, 'padding', 'dg-small', 'start')}
+      <rect x="250" y="115" width="260" height="60" rx="4" class="dg-hl"/>${text(380, 151, 'content (text, images)')}
+    </svg>`
+  });
+
+  D['json-shape'] = () => ({
+    alt: 'Diagram: the same data written as JSON text on the left and as a Python dictionary on the right, with json.loads converting text to the dictionary and json.dumps converting back.',
+    caption: 'JSON is text that looks almost exactly like Python dictionaries and lists. json.loads turns JSON text into Python data; json.dumps turns Python data into JSON text.',
+    svg: `<svg viewBox="0 0 760 230" role="img" aria-label="JSON versus Python">${arrowDefs('js-a')}
+      ${box(20, 20, 290, 190, 'dg-box', 8)}${text(165, 46, 'JSON (text)')}
+      ${text(40, 80, '{"name": "Ada",', 'dg-code', 'start')}${text(40, 104, ' "age": 36,', 'dg-code', 'start')}${text(40, 128, ' "admin": true,', 'dg-code', 'start')}${text(40, 152, ' "pets": null}', 'dg-code', 'start')}
+      ${box(450, 20, 290, 190, 'dg-hl', 8)}${text(595, 46, 'Python (dict)')}
+      ${text(470, 80, "{'name': 'Ada',", 'dg-code', 'start')}${text(470, 104, " 'age': 36,", 'dg-code', 'start')}${text(470, 128, " 'admin': True,", 'dg-code', 'start')}${text(470, 152, " 'pets': None}", 'dg-code', 'start')}
+      <path d="M315 85 L445 85" class="dg-line" marker-end="url(#js-a)"/>${text(380, 75, 'json.loads()', 'dg-small')}
+      <path d="M445 150 L315 150" class="dg-line" marker-end="url(#js-a)"/>${text(380, 140, 'json.dumps()', 'dg-small')}
+    </svg>`
+  });
+
   window.Diagrams = D;
 })();
