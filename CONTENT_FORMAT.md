@@ -1,0 +1,113 @@
+# Lesson content format
+
+The site is a static, no-build site (open `index.html`). Each lesson is a plain JS object
+registered on `window.LESSONS`. The app (`js/app.js`) renders every lesson with the same
+11-part structure, so **all content lives in data**, never in HTML.
+
+## Audience and tone (strict)
+
+- The learner has never programmed and has never used a terminal.
+- Explain every new term in plain language the first time it appears, and link it to the
+  glossary with `[[term]]`.
+- Patient, encouraging, short paragraphs, simple words.
+- **Never write "just" or "simply".** Never skip a step because it seems obvious.
+- Normalize errors: "Errors are clues, not failures."
+- Python 3.12+ only. Every Python example must actually run. Test it yourself with `python`.
+- When code changes, show the complete file, not a fragment.
+
+## Lesson object
+
+```js
+window.LESSONS['m2-1'] = {
+  id: 'm2-1',
+  minutes: 25,                         // estimated time
+  goal: ['print a message', '...'],    // completes "By the end of this lesson you will be able to..."
+  analogy: { icon: '📦', md: '...' },  // real-world analogy (markdown)
+  explain: '...',                      // plain-English explanation (markdown)
+  diagram: 'variables',                // optional: a key of window.Diagrams (js/diagrams.js)
+  sections: [                          // optional extra explanation sections, shown after `explain`
+    { h: 'Heading', md: '...' },
+    { h: 'Install it', tabs: [ { label: 'Windows', md: '...' }, { label: 'macOS', md: '...' }, { label: 'Linux', md: '...' } ] }
+  ],
+  code: {                              // THE main code example (annotated, interactive)
+    lang: 'python',                    // python | terminal | powershell | bash | html | css | sql | javascript | json | http | text
+    file: 'hello.py',                  // optional file name shown in the header
+    src: `print("Hello!")`,
+    notes: {                           // line number (1-based) -> [what it does, why it is needed]
+      1: ['Calls print() with the text "Hello!".', 'print() is how a program shows you results.']
+    },
+    stdin: ['Ada'],                    // python only: lines typed when input() asks (optional)
+    run: true,                         // python only: show the in-browser Python runner (Pyodide)
+    trace: true,                       // python only: show the step-through visualizer (auto-generated)
+    files: { 'helpers.py': '...' }     // python only, optional: extra files placed beside the program
+  },
+  // `code` may instead be an ARRAY of code objects, each with a `label`, to show OS tabs:
+  //   code: [ { label: 'Windows', lang: 'terminal', src: '...', notes: {...} }, { label: 'macOS', ... } ]
+  walkthrough: '...',   // "What happens when you run this". If code.trace is true, a short intro shown above
+                        // the visualizer. Otherwise the FULL step-by-step trace in markdown (numbered list).
+  output: '...',        // exact expected output. For python, tests compare it exactly. input() prompts are
+                        // echoed with the typed text, as in a real terminal: "What is your name? Ada"
+  mistakes: [           // common mistakes: each with the error message it causes and the fix
+    {
+      title: 'Forgetting the quotes',
+      md: 'optional explanation',
+      code: { lang: 'python', src: 'print(Hello)' },
+      error: 'Traceback (most recent call last):\n  File "main.py", line 1, in <module>\n    print(Hello)\n          ^^^^^\nNameError: name \'Hello\' is not defined',
+      fix: 'markdown explaining the fix',
+      fixed: { lang: 'python', src: 'print("Hello")' }       // optional corrected code
+    }
+  ],
+  project: {            // Module 2 only: the mini-project at the end of the lesson
+    title: 'Number guessing game',
+    md: 'what it does, plan, how it works',
+    code: { lang: 'python', file: 'guess.py', src: '...', notes: {...}, stdin: [...], run: true },
+    output: 'expected output for the given stdin'            // optional
+  },
+  exercise: {           // "Try it yourself"
+    md: 'the task',
+    starter: { lang: 'python', src: '# your code here', stdin: [] },   // python starters open in the runner
+    hints: ['hint 1', 'hint 2'],
+    solution: { lang: 'python', src: '...', stdin: [] },
+    solutionMd: 'why the solution works',
+    output: 'optional expected output of the solution'
+  },
+  quiz: [               // 3 to 5 questions; EVERY option has an explanation
+    { q: 'What does print() do?', answer: 1, options: [
+        ['Saves a file', 'No. Saving files uses open(), which you will meet in lesson 9.'],
+        ['Shows text in the output', 'Yes. print() displays its arguments.'],
+        ['Asks the user a question', 'No. That is input().']
+    ] }
+  ],
+  recap: ['key idea 1', 'key idea 2']
+};
+```
+
+## Markdown subset (used in every `md` field)
+
+- Paragraphs separated by a blank line; `- ` bullet lists; `1. ` numbered lists; `### ` subheadings
+- `**bold**`, `*italic*`, `` `code` ``, `[link text](https://...)`
+- Glossary links: `[[variable]]` or `[[shown text|glossary key]]`. Keys must exist in `window.GLOSSARY`
+  (see `js/glossary.js`). Do NOT edit `js/glossary.js`; add new terms in your own file, e.g.
+  `js/glossary-m1.js`: `Object.assign(window.GLOSSARY, { 'shell': { term: 'Shell', def: '...', where: 'm1-4' } });`
+- Fenced code blocks with a language: ```` ```python ```` ... ```` ``` ```` (rendered with a copy button)
+- Callouts (three distinct styles):
+
+  ```
+  :::tip Optional title
+  text
+  :::
+  ```
+  Kinds: `tip`, `warn`, `why` ("Why does this work?"), `note`.
+- Simple tables: lines starting with `|`, header row, then a `|---|---|` row.
+
+## Terminal blocks
+
+`lang: 'terminal'`: lines starting with `$ ` are commands the learner types (the `$ ` is shown as a
+prompt and is not copied); all other lines are output. Use `powershell` / `bash` for plain scripts.
+In notes for terminal code, explain every command **and every flag**.
+
+## Testing
+
+`python tools/check.py` extracts all Python from the lesson files and runs it with real Python.
+It checks `output` exactly, runs exercise solutions and projects, and checks each mistake raises the
+error type named on the last line of `error`. It also flags "just"/"simply" and unknown glossary keys.

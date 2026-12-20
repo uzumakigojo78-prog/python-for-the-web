@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python for the Web, from Zero</title>
+<meta name="description" content="A patient, beginner-friendly course that teaches Python web development from installing Python to publishing real web apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // Apply the saved theme before the page paints, so there is no flash.
+  (function () {
+    var t = localStorage.getItem('pyweb.theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open the table of contents" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="#/">
+    <span class="brand-mark" aria-hidden="true">py</span>
+    <span class="brand-text">Python for the Web<span class="brand-sub">from zero</span></span>
+  </a>
+  <div class="search" role="search">
+    <label for="searchInput" class="sr-only">Search all lessons</label>
+    <input id="searchInput" type="search" placeholder="Search lessons and terms" autocomplete="off" aria-controls="searchResults" aria-expanded="false">
+    <div class="search-results" id="searchResults" role="listbox" hidden></div>
+  </div>
+  <nav class="top-links" aria-label="Main">
+    <a href="#/course">Course</a>
+    <a href="#/glossary">Glossary</a>
+    <a href="#/progress">Progress</a>
+  </nav>
+  <button class="icon-btn" id="themeBtn" aria-label="Switch to dark mode">
+    <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Table of contents">
+    <div class="side-progress">
+      <div class="side-progress-label"><span>Your progress</span><span id="sideProgressText">0%</span></div>
+      <div class="marker-bar" aria-hidden="true"><span id="sideProgressBar"></span></div>
+    </div>
+    <nav id="toc"></nav>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/highlight.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/glossary-m1.js"></script>
+<script src="js/glossary-m2b.js"></script>
+<script src="js/glossary-m2c.js"></script>
+<script src="js/course.js"></script>
+<script src="js/diagrams.js"></script>
+<script src="js/lessons/m0.js"></script>
+<script src="js/lessons/m1.js"></script>
+<script src="js/lessons/m2.js"></script>
+<script src="js/lessons/m2-7.js"></script>
+<script src="js/lessons/m2-8.js"></script>
+<script src="js/lessons/m2-9.js"></script>
+<script src="js/lessons/m2-10.js"></script>
+<script src="js/lessons/m2-11.js"></script>
+<script src="js/lessons/m2-12.js"></script>
+<script src="js/traces.js"></script>
+<script src="js/pyrunner.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

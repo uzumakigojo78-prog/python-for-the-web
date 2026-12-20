@@ -1,0 +1,196 @@
+"""Content checker and trace builder for "Python for the Web, from Zero".
+
+Usage:
+    python tools/check.py              check every lesson, then write js/traces.js
+    python tools/check.py m2-3 m2-4    check only these lessons (traces not written)
+
+What it checks:
+  * every lesson file parses and loads
+  * every Python example runs with real Python; `output` matches exactly
+  * project / exercise solutions run (and match their `output` when given)
+  * each "common mistake" raises the error type named on its error's last line
+  * no "just" / "simply" anywhere in lesson text
+  * every [[glossary]] link points at a real glossary entry
+  * every non-blank line of each main code example has a note
+  * required lesson fields are present; quizzes have 3-5 questions with an
+    explanation for every option
+It also traces each `code.trace` example line by line (like Python Tutor) and
+writes the steps to js/traces.js for the step-through visualizer.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HARNESS = Path(__file__).resolve().parent / "harness.py"
+REQUIRED = ["goal", "analogy", "explain", "code", "walkthrough", "mistakes", "exercise", "quiz", "recap"]
+BANNED = re.compile(r"\b(just|simply)\b", re.I)
+GLOSS = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
+
+
+def load():
+    res = subprocess.run(["node", str(ROOT / "tools" / "extract.js")], capture_output=True, text=True, encoding="utf-8")
+    if res.returncode:
+        sys.exit("extract.js failed:\n" + res.stderr)
+    return json.loads(res.stdout)
+
+
+def run_job(job: dict, workdir: Path) -> dict:
+    if workdir.exists():
+        shutil.rmtree(workdir)
+    workdir.mkdir(parents=True)
+    (workdir / "job.json").write_text(json.dumps(job), encoding="utf-8")
+    try:
+        res = subprocess.run([sys.executable, "-I", str(HARNESS), "job.json"], cwd=workdir, capture_output=True,
+                             text=True, encoding="utf-8", timeout=20)
+    except subprocess.TimeoutExpired:
+        return {"output": "", "error": "TIMEOUT (program did not finish in 20 s)", "error_type": "Timeout"}
+    if res.returncode != 0:
+        return {"output": "", "error": "HARNESS CRASH: " + res.stderr[-800:], "error_type": "HarnessCrash"}
+    return json.loads(res.stdout)
+
+
+def strings(obj):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            yield from strings(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from strings(v)
+
+
+def norm(s: str) -> str:
+    return "\n".join(line.rstrip() for line in s.replace("\r\n", "\n").strip("\n").split("\n"))
+
+
+def main(argv):
+    only = set(a for a in argv if not a.startswith("-"))
+    data = load()
+    problems, warnings = [], []
+    for f in data["failed"]:
+        problems.append(f"[load] {f['file']} failed to parse: {f['error']}")
+    if data["missing"]:
+        warnings.append("[load] not written yet: " + ", ".join(data["missing"]))
+    glossary = set(data["glossary"])
+    lessons = data["lessons"]
+    order = [lid for m in data["course"]["modules"] for lid, _ in m["lessons"] if lid in lessons]
+    traces = {}
+    tmp = Path(tempfile.mkdtemp(prefix="pyweb-check-"))
+    counts = {"lessons": 0, "py_runs": 0}
+
+    for lid in order:
+        if only and lid not in only:
+            continue
+        L = lessons[lid]
+        counts["lessons"] += 1
+        P = lambda msg: problems.append(f"[{lid}] {msg}")
+        W = lambda msg: warnings.append(f"[{lid}] {msg}")
+
+        for key in REQUIRED:
+            if not L.get(key):
+                P(f"missing field: {key}")
+        if lid.startswith("m2-") and not L.get("project"):
+            P("Module 2 lessons need a mini-project")
+
+        for s in strings(L):
+            for m in BANNED.finditer(s):
+                ctx = s[max(0, m.start() - 40): m.end() + 40].replace("\n", " ")
+                P(f'banned word "{m.group(0)}": …{ctx}…')
+            for m in GLOSS.finditer(s):
+                key = (m.group(2) or m.group(1)).strip().lower()
+                if key not in glossary:
+                    P(f"unknown glossary key [[{m.group(0)[2:-2]}]]")
+
+        quiz = L.get("quiz") or []
+        if not 3 <= len(quiz) <= 5:
+            P(f"quiz has {len(quiz)} questions (need 3-5)")
+        for qi, q in enumerate(quiz):
+            opts = q.get("options") or []
+            if not isinstance(q.get("answer"), int) or not 0 <= q["answer"] < len(opts):
+                P(f"quiz q{qi + 1}: answer index invalid")
+            for oi, o in enumerate(opts):
+                if not (isinstance(o, list) and len(o) == 2 and o[1].strip()):
+                    P(f"quiz q{qi + 1} option {oi + 1}: needs [text, explanation]")
+
+        codes = L.get("code")
+        codes = codes if isinstance(codes, list) else [codes] if codes else []
+        for c in codes:
+            notes = c.get("notes") or {}
+            for n, line in enumerate(c.get("src", "").rstrip("\n").split("\n"), 1):
+                if line.strip() and str(n) not in notes and not line.strip().startswith("#") and c.get("lang") != "terminal":
+                    W(f"code line {n} has no note: {line.strip()[:50]}")
+                if c.get("lang") == "terminal" and line.startswith("$ ") and str(n) not in notes:
+                    W(f"terminal command on line {n} has no note")
+
+        def check_run(label, code, expected=None, expect_error=None, trace=False):
+            if not code or code.get("lang") != "python" or code.get("test") is False:
+                return None
+            counts["py_runs"] += 1
+            job = {"src": code["src"], "stdin": code.get("stdin") or [], "files": code.get("files") or {},
+                   "trace": trace}
+            r = run_job(job, tmp / f"{lid}-{label}")
+            if expect_error:
+                want = expect_error.strip().split("\n")[-1].split(":")[0].strip()
+                got = r.get("error_type")
+                if got != want:
+                    P(f"{label}: expected {want}, got {got or 'no error'}\n      {(r.get('error') or '').strip()[-300:]}")
+                else:
+                    want_last = expect_error.strip().split("\n")[-1].strip()
+                    got_last = (r.get("error") or "").strip().split("\n")[-1].strip()
+                    if want_last != got_last:
+                        W(f"{label}: message differs\n      lesson: {want_last}\n      python: {got_last}")
+                return r
+            if r.get("error_type"):
+                P(f"{label}: crashed with {r['error_type']}\n      {r['error'].strip()[-400:]}")
+            elif expected is not None and norm(r["output"]) != norm(expected):
+                P(f"{label}: output mismatch\n--- expected ---\n{norm(expected)}\n--- actual ---\n{norm(r['output'])}\n---")
+            return r
+
+        for ci, c in enumerate(codes):
+            r = check_run(f"code{ci}", c, L.get("output") if ci == 0 else None, trace=bool(c.get("trace")))
+            if r and c.get("trace"):
+                if r.get("steps"):
+                    traces[lid] = {"steps": r["steps"]}
+                    if len(r["steps"]) > 250:
+                        W(f"trace has {len(r['steps'])} steps; consider a shorter example")
+        for mi, m in enumerate(L.get("mistakes") or []):
+            mc, err = m.get("code") or {}, (m.get("error") or "").strip()
+            if mc.get("lang") == "python" and re.match(r"^\w+(Error|Exception|Interrupt)\b", err.split("\n")[-1].strip()):
+                check_run(f"mistake{mi + 1}", m["code"], expect_error=m["error"])
+            if m.get("fixed"):
+                check_run(f"mistake{mi + 1}-fixed", m["fixed"])
+        if L.get("project"):
+            check_run("project", L["project"].get("code"), L["project"].get("output"))
+        if L.get("exercise"):
+            E = L["exercise"]
+            check_run("exercise-solution", E.get("solution"), E.get("output"))
+
+    shutil.rmtree(tmp, ignore_errors=True)
+
+    if not only:
+        out = ROOT / "js" / "traces.js"
+        out.write_text("/* Generated by tools/check.py: real line-by-line traces of each lesson's main example. */\n"
+                       "window.TRACES = " + json.dumps(traces, ensure_ascii=False, separators=(",", ":")) + ";\n",
+                       encoding="utf-8")
+        print(f"Wrote {out.relative_to(ROOT)} with traces for {len(traces)} lessons.")
+
+    for w in warnings:
+        print("WARN ", w)
+    for p in problems:
+        print("FAIL ", p)
+    print(f"\nChecked {counts['lessons']} lessons, ran {counts['py_runs']} Python programs: "
+          f"{len(problems)} problems, {len(warnings)} warnings.")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
