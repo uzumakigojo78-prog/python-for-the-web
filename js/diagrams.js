@@ -179,5 +179,38 @@
     </svg>`
   });
 
+  D['flask-route'] = () => ({
+    alt: 'Diagram: a request for /user/ada arrives at Flask; Flask compares the path with its list of routes, finds /user/<name>, calls the view function profile with name equal to ada, and turns the returned HTML into a 200 OK response.',
+    caption: 'How Flask handles a route: match the path against the route list, call the matching view function with any URL variables, and wrap whatever it returns in a response.',
+    svg: `<svg viewBox="0 0 760 300" role="img" aria-label="How Flask handles a route">${arrowDefs('fr-a')}
+      ${box(20, 30, 170, 70)}${text(105, 60, 'Request')}${text(105, 84, 'GET /user/ada', 'dg-code')}
+      ${box(250, 15, 260, 130, 'dg-box', 8)}${text(380, 40, 'Flask: route list')}
+      ${text(270, 70, '/             → home()', 'dg-code', 'start')}
+      <rect x="262" y="82" width="236" height="26" rx="4" class="dg-marker"/>${text(270, 100, '/user/&lt;name&gt; → profile()', 'dg-code', 'start')}
+      ${text(270, 130, '/about        → about()', 'dg-code', 'start')}
+      ${box(570, 30, 170, 70, 'dg-hl')}${text(655, 58, 'View function')}${text(655, 82, 'profile("ada")', 'dg-code')}
+      ${box(250, 200, 260, 80)}${text(380, 230, 'Response')}${text(380, 256, '200 OK + "&lt;h1&gt;Hi ada&lt;/h1&gt;"', 'dg-code')}
+      <path d="M195 65 L245 65" class="dg-line" marker-end="url(#fr-a)"/>${text(220, 125, '1. match', 'dg-small')}
+      <path d="M515 95 L565 70" class="dg-line" marker-end="url(#fr-a)"/>${text(540, 125, '2. call', 'dg-small')}
+      <path d="M655 105 L515 225" class="dg-line" marker-end="url(#fr-a)"/>${text(640, 180, '3. return value', 'dg-small')}
+      <path d="M245 240 L105 105" class="dg-line" marker-end="url(#fr-a)"/>${text(130, 190, '4. send back', 'dg-small')}
+    </svg>`
+  });
+
+  D['template-fill'] = () => ({
+    alt: 'Diagram: a template with blanks such as {{ name }} and a for loop over items, plus a Python dictionary of data, go into render_template, which produces finished HTML with Ada and three list items filled in.',
+    caption: 'How a template gets filled in: render_template takes the template (HTML with blanks) and your data, fills every {{ blank }}, runs every {% for %} and {% if %}, and returns plain HTML for the browser.',
+    svg: `<svg viewBox="0 0 760 270" role="img" aria-label="How templates get filled in">${arrowDefs('tf-a')}
+      ${box(20, 20, 250, 140, 'dg-box', 8)}${text(145, 44, 'templates/index.html')}
+      ${text(35, 74, '&lt;h1&gt;Hi {{ name }}&lt;/h1&gt;', 'dg-code', 'start')}${text(35, 98, '{% for i in items %}', 'dg-code', 'start')}${text(35, 122, '  &lt;li&gt;{{ i }}&lt;/li&gt;', 'dg-code', 'start')}${text(35, 146, '{% endfor %}', 'dg-code', 'start')}
+      ${box(20, 180, 250, 70, 'dg-box', 8)}${text(145, 204, 'data from Python')}${text(145, 232, 'name="Ada", items=[…3…]', 'dg-code')}
+      ${box(310, 95, 150, 70, 'dg-hl')}${text(385, 125, 'render_template')}${text(385, 147, '(Jinja2)', 'dg-small')}
+      ${box(500, 40, 240, 190, 'dg-box', 8)}${text(620, 64, 'Finished HTML')}
+      ${text(515, 96, '&lt;h1&gt;Hi Ada&lt;/h1&gt;', 'dg-code', 'start')}${text(515, 124, '&lt;li&gt;eggs&lt;/li&gt;', 'dg-code', 'start')}${text(515, 150, '&lt;li&gt;milk&lt;/li&gt;', 'dg-code', 'start')}${text(515, 176, '&lt;li&gt;bread&lt;/li&gt;', 'dg-code', 'start')}${text(620, 212, 'no blanks left', 'dg-small')}
+      <path d="M275 90 L305 120" class="dg-line" marker-end="url(#tf-a)"/><path d="M275 210 L305 145" class="dg-line" marker-end="url(#tf-a)"/>
+      <path d="M465 130 L495 130" class="dg-line" marker-end="url(#tf-a)"/>
+    </svg>`
+  });
+
   window.Diagrams = D;
 })();
