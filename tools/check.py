@@ -195,9 +195,59 @@ def main(argv):
                 if c.get("lang") == "terminal" and PROMPT.match(line) and PROMPT.sub("", line).strip() and str(n) not in notes:
                     W(f"terminal command on line {n} has no note")
 
+        def check_flask(label, code, expect_error=None):
+            """Flask lessons: run app.py with the project venv and send code['requests'] through the test client."""
+            venv_py = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+            if not venv_py.exists():
+                W(f"{label}: Flask example not run: create the venv first (python -m venv .venv; .venv pip install flask flask-sqlalchemy pytest)")
+                return None
+            counts["py_runs"] += 1
+            wd = tmp / f"{lid}-{label}"
+            if wd.exists():
+                shutil.rmtree(wd)
+            wd.mkdir(parents=True)
+            (wd / "job.json").write_text(json.dumps({"src": code["src"], "files": code.get("files") or {},
+                                                     "requests": code.get("requests") or []}), encoding="utf-8")
+            try:
+                res = subprocess.run([str(venv_py), "-I", str(ROOT / "tools" / "flask_harness.py"), "job.json"], cwd=wd,
+                                     capture_output=True, text=True, encoding="utf-8", timeout=30)
+                r = json.loads(res.stdout)
+            except Exception as e:  # noqa: BLE001
+                P(f"{label}: Flask harness failed: {e} {getattr(res, 'stderr', '')[-500:] if 'res' in dir() else ''}")
+                return None
+            errors = [r["start_error"]] if r["start_error"] else [x["error"] for x in r["responses"] if x.get("error")]
+            if expect_error:
+                want = expect_error.strip().split("\n")[-1].split(":")[0].strip().rsplit(".", 1)[-1]
+                if not any(want in e for e in errors):
+                    P(f"{label}: expected the app to raise {want}, but it did not\n      {(errors or ['(no error)'])[0].strip()[-300:]}")
+                return r
+            if r["start_error"]:
+                P(f"{label}: app.py failed to start\n      {r['start_error'].strip()[-400:]}")
+                return r
+            for x in r["responses"]:
+                exp = x.get("expect") or {}
+                tag = f"{label}: {x['method']} {x['path']}"
+                if x.get("error"):
+                    P(f"{tag} raised an error\n      {x['error'].strip()[-400:]}")
+                    continue
+                if "status" in exp and x["code"] != exp["status"]:
+                    P(f"{tag}: expected status {exp['status']}, got {x['status']}")
+                elif "status" not in exp and x["code"] >= 500:
+                    P(f"{tag}: server error {x['status']}")
+                for needle in ([exp["contains"]] if isinstance(exp.get("contains"), str) else exp.get("contains") or []):
+                    if needle not in x["body"]:
+                        P(f"{tag}: response does not contain {needle!r}\n      body starts: {x['body'][:200]!r}")
+                if exp.get("location") and exp["location"] not in x.get("location", ""):
+                    P(f"{tag}: expected redirect to {exp['location']!r}, got {x.get('location')!r}")
+            if not code.get("requests"):
+                W(f"{label}: Flask example has no `requests`; only GET / was checked")
+            return r
+
         def check_run(label, code, expected=None, expect_error=None, trace=False):
             if not code or code.get("lang") != "python" or code.get("test") is False:
                 return None
+            if code.get("flask"):
+                return check_flask(label, code, expect_error=expect_error)
             counts["py_runs"] += 1
             job = {"src": code["src"], "stdin": code.get("stdin") or [], "files": code.get("files") or {},
                    "trace": trace}

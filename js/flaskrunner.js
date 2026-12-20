@@ -122,9 +122,9 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
           <input id="${id}-u" value="${esc(first.path || '/')}" autocomplete="off" spellcheck="false">
           <button class="btn small" type="submit" disabled>Go</button>
         </form>
-        <iframe class="lab-frame" title="Page returned by your Flask app" sandbox="allow-scripts"></iframe>
+        <iframe class="lab-frame" title="Page returned by your Flask app" sandbox="allow-scripts allow-forms"></iframe>
         <details class="lab-raw"><summary>Show the raw HTTP response</summary><pre class="lab-raw-text"></pre></details>
-        <pre class="runner-out lab-log" aria-live="polite" aria-label="Server log"><span class="muted">The server log appears here: every request your app receives, and any errors.</span></pre>
+        <pre class="runner-out lab-log" aria-live="polite" aria-label="Server log"><span class="muted placeholder">The server log appears here: every request your app receives, and any errors.</span></pre>
       </div>
     </div>`;
   }
@@ -152,7 +152,7 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
       const keep = running; running = false; sync(); running = keep;
     };
     const write = (t, cls) => {
-      if (log.querySelector('.muted')) log.textContent = '';
+      if (log.querySelector('.placeholder')) log.textContent = '';
       const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = t; log.appendChild(s); log.scrollTop = 1e6;
     };
 

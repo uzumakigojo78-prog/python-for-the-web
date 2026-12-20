@@ -117,6 +117,47 @@ and `preview: true` gets an editable live preview in a sandboxed frame, updating
 
 Module 3 diagram keys: `request-response`, `http-methods`, `html-tree`, `box-model`, `json-shape`.
 
+## Flask lab (Module 4 onwards)
+
+A python code object with `flask: true` is a **real Flask app** (`app.py`). In the browser it runs
+inside Pyodide with real Flask 3.1, in a "Flask lab": an editor with one tab per file, a **Run app**
+button, and a practice browser (method + address bar, rendered page, raw HTTP response, server log).
+Links and forms inside the rendered page are sent to the learner's own app; redirects are followed;
+an exception in a route shows a 500 page and the real traceback in the server log.
+
+```js
+code: {
+  lang: 'python', flask: true, file: 'app.py',
+  src: `from flask import Flask ...`,           // app.py; keep the usual
+                                               // if __name__ == "__main__": app.run(debug=True)
+                                               // (the lab and checker skip app.run())
+  files: {                                     // other project files, shown as editable tabs
+    'templates/index.html': `...`,
+    'static/style.css': `...`                  // <link href="/static/style.css"> is inlined in the lab
+  },
+  requests: [                                  // the first one is opened when the learner presses Run app;
+                                               // the checker sends ALL of them, in order, with one client
+                                               // (so cookies / sessions carry over)
+    { method: 'GET', path: '/', expect: { status: 200, contains: 'Welcome' } },
+    { method: 'POST', path: '/add', data: { item: 'milk' }, expect: { status: 302, location: '/' } },
+    { method: 'GET', path: '/', expect: { contains: ['milk'] } }
+  ],
+  notes: { ... }
+}
+```
+
+- `expect` is optional: `status` (number), `contains` (string or list of strings), `location`
+  (substring of the redirect target). Without `status`, any 5xx is a failure.
+- Mistakes with `flask: true` code and an `error` whose last line names an exception are checked:
+  the app must raise that exception (at start-up or in one of the `requests`).
+- `walkthrough` for Flask lessons: a numbered trace of what Flask does for a request (match the
+  URL to a route, call the view function, build the response, send it back), not a line stepper.
+- Show the project folder structure for every Flask project (a `text` code block in `explain` or a
+  section), and show the COMPLETE file whenever code changes.
+- Terminal commands for running the app on your own computer (`flask --app app run --debug` or
+  `python app.py`) go in a `terminal` block in a section, with every flag explained.
+- The checker runs Flask code with the project venv `.venv` (Flask 3.1, Flask-SQLAlchemy, pytest).
+
 ## Terminal blocks
 
 `lang: 'terminal'`: lines starting with `$ ` are commands the learner types (the `$ ` is shown as a
