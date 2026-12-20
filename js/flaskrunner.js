@@ -13,6 +13,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const FLASK_PIN = 'flask==3.1.*';
   let flaskReady = null;
+  let sqlaReady = null;
 
   const LAB_PY = `
 import sys, os, shutil, builtins, traceback, importlib
@@ -176,6 +177,13 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
       log.innerHTML = ''; frame.srcdoc = ''; raw.textContent = '';
       try {
         py = await ensureFlask(m => (status.textContent = m));
+        const allSrc = Object.entries(lab.files).filter(([f]) => f.endsWith('.py')).map(([, t]) => t).join('\n');
+        await py.loadPackagesFromImports(allSrc, { messageCallback: () => {} }).catch(() => {});
+        if (/\bflask_sqlalchemy\b/.test(allSrc) && !sqlaReady) {
+          status.textContent = 'Installing Flask-SQLAlchemy (first time only)…';
+          sqlaReady = py.runPythonAsync("import micropip\nawait micropip.install('flask-sqlalchemy')").catch(e => { sqlaReady = null; throw e; });
+        }
+        if (sqlaReady) await sqlaReady;
         status.textContent = 'Starting your app…';
         const out = [];
         py.setStdout({ batched: t => out.push([t + '\n', '']) });

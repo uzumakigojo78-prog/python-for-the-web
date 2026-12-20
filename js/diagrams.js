@@ -212,5 +212,30 @@
     </svg>`
   });
 
+  D['db-table'] = () => {
+    const cols = [['id', 70], ['title', 230], ['done', 90], ['user_id', 110]];
+    const rows = [['1', 'Buy milk', '0', '1'], ['2', 'Call Sam', '1', '1'], ['3', 'Water plants', '0', '2']];
+    let x0 = 40, y0 = 60, rh = 38, out = '';
+    let x = x0;
+    cols.forEach(([name, w], c) => {
+      out += box(x, y0, w, rh, c === 0 ? 'dg-hl' : 'dg-box', 0) + text(x + w / 2, y0 + 24, name);
+      rows.forEach((r, i) => { out += box(x, y0 + rh * (i + 1), w, rh, 'dg-box', 0) + text(x + w / 2, y0 + rh * (i + 1) + 24, r[c], 'dg-code'); });
+      x += w;
+    });
+    return {
+      alt: 'Diagram: a database table named tasks drawn like a spreadsheet. Columns across the top are id, title, done and user_id. Three rows below hold one task each. The id column is the primary key; each row is one record; user_id points to a row in another table.',
+      caption: 'How a database table looks: columns are the fields every record has, each row is one record, the primary key (id) gives each row a unique number, and a foreign key (user_id) points at a row in another table.',
+      svg: `<svg viewBox="0 0 760 290" role="img" aria-label="How a database table looks">${arrowDefs('db-a')}
+      ${text(40, 40, 'table: tasks', 'dg-code', 'start')}
+      ${out}
+      ${text(600, 80, '← columns (fields)', 'dg-small', 'start')}
+      ${text(600, 160, '← one row = one record', 'dg-small', 'start')}
+      ${text(75, 270, 'primary key: unique id', 'dg-small')}
+      ${text(445, 270, 'foreign key → users.id', 'dg-small')}
+      <path d="M75 255 L75 220" class="dg-line" marker-end="url(#db-a)"/><path d="M445 255 L445 220" class="dg-line" marker-end="url(#db-a)"/>
+    </svg>`
+    };
+  };
+
   window.Diagrams = D;
 })();

@@ -195,6 +195,36 @@ def main(argv):
                 if c.get("lang") == "terminal" and PROMPT.match(line) and PROMPT.sub("", line).strip() and str(n) not in notes:
                     W(f"terminal command on line {n} has no note")
 
+        def check_sql(label, code, expected=None, expect_error=None):
+            """SQL lessons: run the same run_sql() the browser uses (extracted from js/sqlrunner.js)."""
+            m = re.search(r"const SQL_PY = `(.*?)`;", (ROOT / "js" / "sqlrunner.js").read_text(encoding="utf-8"), re.S)
+            sql_py = m.group(1).replace("\\\\", "\\")
+            counts["py_runs"] += 1
+            wd = tmp / f"{lid}-{label}"
+            if wd.exists():
+                shutil.rmtree(wd)
+            wd.mkdir(parents=True)
+            (wd / "job.json").write_text(json.dumps({"src": code["src"], "setup": code.get("setup") or ""}), encoding="utf-8")
+            (wd / "sqljob.py").write_text(sql_py + "\nimport json\nj = json.load(open('job.json', encoding='utf-8'))\n"
+                                          "print(json.dumps(run_sql(j['src'], j['setup'])))\n", encoding="utf-8")
+            res = subprocess.run([sys.executable, "-I", "sqljob.py"], cwd=wd, capture_output=True, text=True, encoding="utf-8", timeout=20)
+            if res.returncode:
+                P(f"{label}: SQL runner crashed\n      {res.stderr[-400:]}")
+                return None
+            text, err = json.loads(res.stdout)
+            if expect_error:
+                want = expect_error.strip().split("\n")[-1].split(":")[0].strip().rsplit(".", 1)[-1]
+                if want not in err:
+                    P(f"{label}: expected {want}, got {err or 'no error'}")
+                elif expect_error.strip().split("\n")[-1].strip() != err.strip():
+                    W(f"{label}: message differs\n      lesson: {expect_error.strip().splitlines()[-1].strip()}\n      sqlite: {err}")
+                return text
+            if err:
+                P(f"{label}: SQL error\n      {err}")
+            elif expected is not None and norm(text) != norm(expected):
+                P(f"{label}: output mismatch\n--- expected ---\n{norm(expected)}\n--- actual ---\n{norm(text)}\n---")
+            return text
+
         def check_flask(label, code, expect_error=None):
             """Flask lessons: run app.py with the project venv and send code['requests'] through the test client."""
             venv_py = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -244,6 +274,8 @@ def main(argv):
             return r
 
         def check_run(label, code, expected=None, expect_error=None, trace=False):
+            if code and code.get("lang") == "sql" and code.get("test") is not False and (code.get("run") or expect_error or expected is not None):
+                return check_sql(label, code, expected, expect_error)
             if not code or code.get("lang") != "python" or code.get("test") is False:
                 return None
             if code.get("flask"):

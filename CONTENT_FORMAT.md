@@ -158,6 +158,44 @@ code: {
   `python app.py`) go in a `terminal` block in a section, with every flag explained.
 - The checker runs Flask code with the project venv `.venv` (Flask 3.1, Flask-SQLAlchemy, pytest).
 
+## SQL playground and databases (Module 5 onwards)
+
+A code object with `lang: 'sql'` and `run: true` becomes a **SQL playground**: the learner edits the SQL and clicks Run; it runs in a real SQLite database in the browser. Every Run starts from an empty database, then runs `setup` (hidden from the learner), then the learner's SQL.
+
+```js
+code: {
+  lang: 'sql', run: true,
+  setup: "CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT NOT NULL, done INTEGER DEFAULT 0);\nINSERT INTO tasks (title) VALUES ('Buy milk');",
+  src: `SELECT * FROM tasks;`
+}
+```
+
+The output format is fixed (the checker compares `output` with it exactly). Statements end with `;`. Results are separated by one blank line:
+
+```text
+CREATE: done
+
+INSERT: 1 row changed
+
+id | title    | done
+---+----------+-----
+1  | Buy milk | 0
+(1 row)
+```
+
+- SELECT prints a table: header joined with ` | `, a separator of `-` joined with `-+-`, one line per row (columns padded to the widest value, NULL shown as `NULL`), then `(N rows)` / `(1 row)`.
+- INSERT / UPDATE / DELETE print `INSERT: 3 rows changed` (or `1 row changed`).
+- Anything else (CREATE, DROP, ...) prints `CREATE: done`.
+- An error stops the run and adds the last line, for example `sqlite3.OperationalError: no such table: nope`. In a common mistake, set `error` to text whose last line is that exact line.
+- Lines starting with `--` are comments. Unsure of exact output? Write the SQL, run `python tools/check.py <id>` and copy the "actual" output it prints.
+- `exercise.solution`, `project` and `mistakes[].code/fixed` may use `lang: 'sql'` too. Use `test: false` to skip checking.
+
+**Python + SQLite** (`import sqlite3`): ordinary Python code objects; they run in the Python runner (sqlite3 loads automatically) and in the checker. Use `sqlite3.connect(':memory:')` in runnable examples so nothing depends on files from an earlier run. Show a file name like `todo.db` in the complete-file versions the learner saves on their computer.
+
+**Flask-SQLAlchemy** works in the Flask lab (`flask: true`): it is installed automatically when the code imports `flask_sqlalchemy`. Use `app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///todo.db'` and `with app.app_context(): db.create_all()` at the bottom of app.py. Use the SQLAlchemy 2 style (`db.session.execute(db.select(Task)).scalars()`, `db.get_or_404(Task, id)`, `Mapped`/`mapped_column` or `db.Column` both work). The checker runs it in `.venv` with real Flask-SQLAlchemy; `requests` with `expect` work as for any Flask lab.
+
+Module 5 diagram key: `db-table` (a spreadsheet-like table showing columns, rows, primary key and foreign key). Earlier keys are available too.
+
 ## Terminal blocks
 
 `lang: 'terminal'`: lines starting with `$ ` are commands the learner types (the `$ ` is shown as a

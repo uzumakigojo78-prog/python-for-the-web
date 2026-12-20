@@ -102,6 +102,7 @@ def _run_learner_code(src, stdin_lines, extra_files):
   /** Run code; calls onOut(text, isError) for each chunk of output. */
   async function run(src, stdinLines, extraFiles, onOut, onStatus) {
     const py = await load(onStatus);
+    try { await py.loadPackagesFromImports([src].concat(Object.values(extraFiles || {})).join('\n'), { messageCallback: () => {} }); } catch (e) { /* unknown imports surface as ModuleNotFoundError */ }
     onStatus && onStatus('Running…');
     py.setStdout({ batched: t => onOut(t + '\n', false) });
     py.setStderr({ batched: t => onOut(t + '\n', true) });

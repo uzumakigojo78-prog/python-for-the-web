@@ -366,6 +366,7 @@
   // code.preview: true shows an editor + a live result in a sandboxed frame.
   // For css or javascript, code.previewWith holds the HTML the style/script applies to.
   const PLAYS = {};
+  const isSql = c => !!(c && c.lang === 'sql' && c.run && window.SqlRunner);
   const isFlask = c => !!(c && c.flask && c.lang === 'python' && window.FlaskLab);
   const isPlayable = c => c && c.preview && ['html', 'css', 'javascript'].includes(c.lang);
   function buildDoc(lang, src, withHtml) {
@@ -605,6 +606,7 @@
       const trace = isPy && mainCode.trace ? stepper(id, mainCode) : '';
       S('run-trace', 'What happens when you run this', (trace ? md(L.walkthrough || 'Press **Next step** to walk through the program one line at a time. The highlighted line is the one Python is **about to run**. Watch the variables table: values that just changed are highlighted.') + trace : md(L.walkthrough)));
       S('output', 'Expected output', L.output != null ? `<div class="output-block"><span class="label">${isPy ? 'When you run the program, you should see:' : (Array.isArray(code) && code[0].label ? `Example output (${esc(code[0].label)}; other systems look similar):` : 'You should see something like:')}</span>${esc(L.output)}</div>` : '');
+      if (isSql(mainCode)) S('try-run', 'Run it yourself', `<p>This is a real SQLite database running in your browser. Change a value or a condition, predict the result, then press <strong>Run SQL</strong>.</p>` + window.SqlRunner.render(mainCode, 'Run the SQL'));
       if (isFlask(mainCode)) S('try-run', 'Run your Flask app', `<p>This is your real Flask app, running inside your browser. Press <strong>Run app</strong>, then visit pages with the address bar, click links, and submit forms. Every request appears in the server log, like the terminal on your own computer.</p>` + window.FlaskLab.render(mainCode, 'Run ' + (mainCode.file || 'app.py')));
       if (isPlayable(mainCode)) S('try-run', 'Try it live', `<p>Change something (a word, a colour, a number) and watch the result update. Predict what will happen first, then check.</p>` + playground(mainCode, mainCode.file ? 'Edit ' + mainCode.file : 'Try it live'));
       if (isPy && mainCode.run) S('try-run', 'Run it yourself', `<p>This is real Python running in your browser. Change something (a name, a number), predict what will happen, then press <strong>Run</strong> to check your prediction.</p>` + runner(mainCode, mainCode.file ? 'Run ' + mainCode.file : 'Run it here'));
@@ -615,13 +617,13 @@
         ${m.fix ? `<p><strong>How to fix it:</strong></p>${md(m.fix)}` : ''}${m.fixed ? codeBlock(m.fixed) : ''}</div></details>`).join('') : '');
     if (L.project) {
       const P = L.project;
-      S('project', 'Mini-project: ' + P.title, md(P.md) + (P.code ? codeBlock(P.code, { annotated: true }) : '') + (P.output ? `<div class="output-block"><span class="label">Example run:</span>${esc(P.output)}</div>` : '') + (P.code && P.code.run ? runner(P.code, 'Play with ' + (P.code.file || 'the project')) : '') + (isPlayable(P.code) ? playground(P.code, 'Edit ' + (P.code.file || 'the project')) : '') + (isFlask(P.code) ? window.FlaskLab.render(P.code, 'Run the project') : ''));
+      S('project', 'Mini-project: ' + P.title, md(P.md) + (P.code ? codeBlock(P.code, { annotated: true }) : '') + (P.output ? `<div class="output-block"><span class="label">Example run:</span>${esc(P.output)}</div>` : '') + (P.code && P.code.run ? runner(P.code, 'Play with ' + (P.code.file || 'the project')) : '') + (isPlayable(P.code) ? playground(P.code, 'Edit ' + (P.code.file || 'the project')) : '') + (isFlask(P.code) ? window.FlaskLab.render(P.code, 'Run the project') : '') + (isSql(P.code) ? window.SqlRunner.render(P.code, 'Run the project') : ''));
     }
     if (L.exercise) {
       const E = L.exercise;
       const runnable = E.starter && E.starter.lang === 'python';
       S('exercise', 'Try it yourself', `<div class="exercise">${md(E.md)}
-        ${E.starter ? (isFlask(E.starter) ? window.FlaskLab.render(E.starter, 'Your workspace') : runnable ? runner(E.starter, 'Your workspace') : isPlayable(E.starter) ? playground(E.starter, 'Your workspace') : codeBlock(E.starter)) : ''}
+        ${E.starter ? (isSql(E.starter) ? window.SqlRunner.render(E.starter, 'Your workspace') : isFlask(E.starter) ? window.FlaskLab.render(E.starter, 'Your workspace') : runnable ? runner(E.starter, 'Your workspace') : isPlayable(E.starter) ? playground(E.starter, 'Your workspace') : codeBlock(E.starter)) : ''}
         ${(E.hints || []).map((h, i) => `<details class="hint"><summary>Hint ${i + 1}</summary>${md(h)}</details>`).join('')}
         ${E.solution ? `<details class="solution"><summary>Show a solution</summary><p>Try on your own first. Struggling a bit is how learning sticks.</p>${codeBlock(E.solution)}${md(E.solutionMd)}${E.output ? `<div class="output-block"><span class="label">Output:</span>${esc(E.output)}</div>` : ''}</details>` : ''}</div>`);
     }
@@ -647,7 +649,8 @@
 
     const notes = mainCode && mainCode.notes ? mainCode.notes : {};
     $$('.stepper', main).forEach(el => mountStepper(el, notes));
-    $$('.runner:not(.playground):not(.flasklab)', main).forEach(mountRunner);
+    $$('.runner:not(.playground):not(.flasklab):not(.sqlbox)', main).forEach(mountRunner);
+    $$('.sqlbox', main).forEach(el => window.SqlRunner.mount(el));
     $$('.flasklab', main).forEach(el => window.FlaskLab.mount(el));
     $$('.playground', main).forEach(mountPlayground);
     $$('.quiz', main).forEach(el => mountQuiz(el, L.quiz));
