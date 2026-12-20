@@ -22,11 +22,11 @@ An [[installer]] is like the delivery crew that unboxes the stove, bolts it into
   },
   explain: `Every [[operating system]] (Windows, macOS, and Linux) handles software installation a little differently, so it helps to follow the exact steps for the machine in front of you.
 
-For this entire course, you want **Python 3.12 or newer**. At the time of writing, the current stable releases are **Python 3.13** and **Python 3.14**. Anything from 3.12 upward works smoothly with every lesson and web project you will build.
+For this entire course, you want **Python 3.12 or newer**. A new version of Python comes out every October (3.13 in 2024, 3.14 in 2025, 3.15 in 2026), so the newest one may have a higher number than the examples on this page. That is fine: anything from 3.12 upward works with every lesson and web project you will build. The examples here show \`3.13.2\`; your numbers may differ.
 
 ### Why version 3.12+ and where to get it
 
-Older guides on the internet sometimes mention Python 2.7 or Python 3.8. Python 2 reached the end of its life in 2020 and no longer receives updates. Modern web frameworks such as [[Flask|flask]] require Python 3, and Python 3.12, 3.13, and 3.14 include clearer error messages that are much friendlier for beginners.
+Older guides on the internet sometimes mention Python 2.7 or Python 3.8. Python 2 reached the end of its life in 2020 and no longer receives updates. Modern web frameworks such as [[Flask|flask]] require Python 3, and Python 3.12 and newer include clearer error messages that are much friendlier for beginners.
 
 On **Windows** and **macOS**, the safest place to download Python is always the official website: **[python.org/downloads](https://www.python.org/downloads/)**. That site automatically detects your operating system and offers a big download button for the latest stable release.
 
@@ -44,8 +44,13 @@ Instead, it checks a short list of approved folders called the [[path variable]]
       tabs: [
         {
           label: 'Windows',
-          md: `1. Open your browser and go to **[python.org/downloads](https://www.python.org/downloads/)**. Click the large **Download Python 3.13.x** (or **3.14.x**) button to download the \`.exe\` [[installer]] file.
-2. Open your **Downloads** folder and double-click the file you downloaded (for example, \`python-3.13.2-amd64.exe\`).
+          md: `1. Open your browser and go to **[python.org/downloads](https://www.python.org/downloads/)**. On Windows, the big yellow button says **Download Python install manager**. **Do not click that button for this course.** Right below it, find the line **"Or get the standalone installer for Python 3.x.y"** and click the version link in it. That downloads a \`.exe\` [[installer]] file, the classic installer these steps describe.
+2. Open your **Downloads** folder and double-click the file you downloaded (its name looks like \`python-3.15.3-amd64.exe\`; your numbers may differ).
+
+:::why Why the standalone installer and not the install manager?
+The install manager is a newer tool for keeping several Python versions side by side. It works well, yet it sets things up through questions in a terminal window, and it does not show the **Add python.exe to PATH** checkbox. The standalone installer shows every choice on screen, which is easier to follow on your first day.
+:::
+
 3. **Stop and look closely at the very first installer screen.** At the bottom of the window, there are two checkboxes. Tick the second checkbox: **Add python.exe to PATH**.
 
 :::warn Do not skip "Add python.exe to PATH"
@@ -63,16 +68,16 @@ Windows 10 and Windows 11 ship with built-in "shortcut" placeholders named \`pyt
         },
         {
           label: 'macOS',
-          md: `1. Open Safari or Chrome and go to **[python.org/downloads](https://www.python.org/downloads/)**. Click the large **Download Python 3.13.x** (or **3.14.x**) button to download the \`.pkg\` [[installer]] file.
+          md: `1. Open Safari or Chrome and go to **[python.org/downloads](https://www.python.org/downloads/)**. Click the large yellow **Download Python 3.x.y** button (the numbers change with each release) to download the \`.pkg\` [[installer]] file.
 2. Open your **Downloads** folder and double-click the \`.pkg\` file.
 3. Click **Continue** through the introduction, license agreement (**Agree**), and destination screens, then click **Install**. macOS will ask for your Mac login password or Touch ID to finish placing Python inside \`/Library/Frameworks/Python.framework\`.
-4. When the installer finishes, Finder usually opens a folder at \`/Applications/Python 3.13\` (or \`3.14\`). Double-click **\`Install Certificates.command\`** inside that folder. A small terminal window pops up, updates macOS security certificates so Python can safely talk to HTTPS websites later, and prints \`process completed\`. You can close that window.
+4. When the installer finishes, Finder usually opens a folder named after your version, such as \`/Applications/Python 3.15\`. Double-click **\`Install Certificates.command\`** inside that folder. A small terminal window pops up, updates macOS security certificates so Python can safely talk to HTTPS websites later, and prints \`process completed\`. You can close that window.
 
 :::tip Use python3 on macOS, not python
 On macOS, the command to run Python is **\`python3\`** (with a \`3\` at the end), not \`python\`. Apple removed the old \`python\` command years ago, so typing \`python\` without the \`3\` usually gives \`command not found: python\`. That does not mean your install failed—it means macOS expects \`python3\`.
 :::
 
-5. Open the **Terminal** app to test it: press **Command + Space** to open Spotlight, type \`Terminal\`, and press **Enter**. Type \`python3 --version\` and press **Enter**. You should see \`Python 3.13.2\` (or newer).`
+5. Open the **Terminal** app to test it: press **Command + Space** to open Spotlight, type \`Terminal\`, and press **Enter**. Type \`python3 --version\` and press **Enter**. You should see something like \`Python 3.13.2\` (any 3.12 or newer is right).`
         },
         {
           label: 'Linux',
@@ -100,12 +105,24 @@ $ sudo dnf install -y python3 python3-pip
 (Fedora includes \`venv\` inside its main \`python3\` package.)
 
 :::why Why do Linux commands start with sudo?
-\`[[sudo]]\` stands for "super user do." Normal commands can edit files in your personal folder, whereas installing programs for the whole computer requires administrator permission. \`sudo\` asks for your password once and grants temporary permission for that single command.
+[[sudo]] stands for "super user do." Normal commands can edit files in your personal folder, whereas installing programs for the whole computer requires administrator permission. \`sudo\` asks for your password once and grants temporary permission for that single command.
 :::
 
 ### Verify your Linux version
 
-After installing, run \`python3 --version\`. If your distribution is an older LTS release whose default \`python3\` is older than 3.12 (for example Ubuntu 22.04 ships with 3.10), check your distro's instructions or install \`python3.12\` via the \`deadsnakes\` PPA on Ubuntu so you have 3.12+.`
+After installing, run \`python3 --version\`. Ubuntu 24.04 and newer, Debian 13, and current Fedora all give you 3.12 or newer.
+
+If your distribution is an older release whose \`python3\` is older than 3.12 (for example, Ubuntu 22.04 ships with 3.10), you can add a newer Python next to it. On Ubuntu, a community-run software source called the **deadsnakes PPA** provides one:
+
+\`\`\`terminal
+$ sudo add-apt-repository ppa:deadsnakes/ppa
+$ sudo apt update
+$ sudo apt install -y python3.12 python3.12-venv
+$ python3.12 --version
+Python 3.12.12
+\`\`\`
+
+The first command adds the deadsnakes source to apt's list of places to download from (press **Enter** when it asks you to confirm). The second refreshes that list. The third installs Python 3.12 and its venv tool; \`-y\` answers "yes" to the confirmation question for you. On such a system, type \`python3.12\` wherever this course says \`python3\`, until you have created and activated a virtual environment (Lesson 5), where plain \`python\` works.`
         }
       ]
     },
@@ -168,9 +185,9 @@ Python 3.12.3`,
   mistakes: [
     {
       title: 'Forgetting to tick "Add python.exe to PATH" on Windows',
-      md: 'You ran the Windows installer and clicked Install Now right away without ticking the bottom checkbox.',
+      md: 'You ran the Windows installer and clicked Install Now right away without ticking the bottom checkbox. Depending on your Windows settings, you see one of two messages. If the Microsoft Store placeholder is still switched on, PowerShell prints `Python was not found; run without arguments to install from the Microsoft Store...` instead of the message below. Both mean the same thing: the real Python is not on PATH.',
       code: { lang: 'terminal', src: `$ python --version` },
-      error: `'python' is not recognized as an internal or external command,\noperable program or batch file.`,
+      error: `python : The term 'python' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.`,
       fix: `Re-run the \`python.org\` installer file from your **Downloads** folder. Choose **Modify**, click **Next**, tick **Add Python to environment variables**, and click **Install**. Then close and reopen PowerShell.`
     },
     {
@@ -201,7 +218,7 @@ Version output I saw: `
     hints: [
       'On Windows, open PowerShell and run python --version (or py --version if needed).',
       'On macOS and Linux, open Terminal and run python3 --version.',
-      'Make sure the version starts with 3.12, 3.13, or 3.14 (not 2.7 or 3.8).'
+      'Make sure the version is 3.12 or higher, such as 3.13, 3.14, or 3.15 (not 2.7 or 3.8).'
     ],
     solution: {
       lang: 'text',
@@ -209,7 +226,7 @@ Version output I saw: `
 Command I typed: python --version  (or python3 --version on macOS/Linux)
 Version output I saw: Python 3.13.2`
     },
-    solutionMd: `Any version starting with **3.12**, **3.13**, or **3.14** means Python is installed, on your PATH, and ready for the rest of Module 1. If Windows opened the Microsoft Store instead, double-check that you ticked **Add python.exe to PATH** and restarted PowerShell.`
+    solutionMd: `Any version from **3.12** upward (3.13, 3.14, 3.15, and so on) means Python is installed, on your PATH, and ready for the rest of Module 1. If Windows opened the Microsoft Store instead, double-check that you ticked **Add python.exe to PATH** and restarted PowerShell.`
   },
   quiz: [
     {
@@ -250,7 +267,7 @@ Version output I saw: Python 3.13.2`
     }
   ],
   recap: [
-    'Install Python 3.12 or newer (3.13 or 3.14 are current stable versions) from python.org on Windows/macOS or via apt/dnf on Linux.',
+    'Install Python 3.12 or newer from python.org on Windows/macOS (on Windows, use the standalone installer link, not the install manager button) or via apt/dnf on Linux.',
     'On Windows, always tick "Add python.exe to PATH" on the first installer screen to avoid "not recognized" errors and the Microsoft Store alias.',
     'On macOS and Linux, the system command for Python 3 is python3, and Ubuntu/Debian users should also install python3-venv and python3-pip.',
     'Always open a fresh terminal after installing so it loads the updated PATH.'
@@ -309,7 +326,7 @@ Those three numbers separated by dots follow a pattern called **major.minor.patc
 | Part | Example | What it means |
 |---|---|---|
 | **Major** | \`3\` | The generation of Python. All modern Python is version 3. |
-| **Minor** | \`13\` | A yearly feature release (3.12, 3.13, 3.14). This course needs **3.12 or higher**. |
+| **Minor** | \`13\` | A yearly feature release (3.12, 3.13, 3.14, 3.15...). This course needs **3.12 or higher**. |
 | **Patch** | \`2\` | Small bug fixes and security updates within 3.13. Any patch number works. |
 
 ### What "not recognized" or "command not found" means
@@ -508,12 +525,12 @@ Try this now:
 1. In the left Explorer sidebar, hover over \`PYWEB-INTRO\` and click the **New File** icon (a page with a \`+\`).
 2. Name the file \`hello.py\` and press **Enter**. Make sure it ends in **\`.py\`**—that tells both VS Code and Python that this file holds Python code.
 3. Type the two lines shown in the code example below, then save the file with **Ctrl+S** (Windows/Linux) or **Cmd+S** (macOS). Notice that while a file has unsaved changes, VS Code shows a **solid dot** next to its name on the tab; once saved, the dot turns back into an \`X\`.
-4. Look at the **bottom-right corner** of the blue/dark status bar in VS Code. You should see something like \`3.13.2\` (your Python version). If it says **Select Interpreter**, click it—or open the Command Palette (**Ctrl+Shift+P** / **Cmd+Shift+P**), type \`Python: Select Interpreter\`, and pick your **Python 3.12+** (or 3.13 / 3.14) interpreter.
+4. Look at the **bottom-right corner** of the blue/dark status bar in VS Code. You should see something like \`3.13.2\` (your Python version). If it says **Select Interpreter**, click it—or open the Command Palette (**Ctrl+Shift+P** / **Cmd+Shift+P**), type \`Python: Select Interpreter\`, and pick your Python interpreter (any version 3.12 or higher).
 
 ### Step 4: Run \`hello.py\` two ways
 
 1. **With the Run button**: Look at the top-right corner of the editor tab for the **triangle Play icon** (Run Python File). Click it. VS Code opens a terminal panel at the bottom and runs your file!
-2. **With the integrated terminal**: Click **Terminal -> New Terminal** in the top menu (or press **Ctrl+\`**). In the terminal panel that appears at the bottom, type \`python hello.py\` (Windows) or \`python3 hello.py\` (macOS/Linux) and press **Enter**.`,
+2. **With the integrated terminal**: Click **Terminal -> New Terminal** in the top menu (or press **Ctrl** together with the **backtick key**, the key above **Tab**). In the terminal panel that appears at the bottom, type \`python hello.py\` (Windows) or \`python3 hello.py\` (macOS/Linux) and press **Enter**.`,
   diagram: 'program-flow',
   code: {
     lang: 'python',
@@ -539,7 +556,7 @@ Python is ready.`,
       title: 'Naming the file hello instead of hello.py',
       md: 'If you leave off `.py`, Windows or VS Code treats the file as plain text (`hello` or `hello.txt`). You get no colors, no autocomplete, and no Run button.',
       code: { lang: 'terminal', src: `$ python hello.py` },
-      error: `python: can't open file 'C:\\Users\\sam\\pyweb-intro\\hello.py': [Errno 2] No such file or directory`,
+      error: `C:\\Users\\sam\\AppData\\Local\\Programs\\Python\\Python313\\python.exe: can't open file 'C:\\\\Users\\\\sam\\\\pyweb-intro\\\\hello.py': [Errno 2] No such file or directory`,
       fix: `Right-click the file in VS Code's Explorer sidebar, choose **Rename**, and make sure the name ends in \`.py\` (\`hello.py\`).`
     },
     {
@@ -651,7 +668,7 @@ The room you are standing in right now is called your [[working directory]]. Eve
 
 ### Opening a terminal
 
-- **Inside VS Code (easiest while coding)**: Click **Terminal -> New Terminal** (or press **Ctrl+\`**). It opens directly inside your currently open project folder!
+- **Inside VS Code (easiest while coding)**: Click **Terminal -> New Terminal** (or press **Ctrl** together with the **backtick key**, the key above **Tab**). It opens directly inside your currently open project folder!
 - **Windows standalone**: Press the **Windows key**, type \`PowerShell\`, and press **Enter**.
 - **macOS standalone**: Press **Command + Space**, type \`Terminal\`, and press **Enter**.
 - **Linux standalone**: Press **Ctrl + Alt + T**.
@@ -691,36 +708,52 @@ You never have to type long folder or file names letter by letter! Type the firs
       label: 'Windows PowerShell',
       lang: 'terminal',
       src: `$ pwd
+
+Path
+----
 C:\\Users\\sam
+
 $ mkdir projects\\hello-app
+
+    Directory: C:\\Users\\sam\\projects
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        12/20/2026   2:08 PM                hello-app
+
 $ cd projects\\hello-app
-$ pwd
-C:\\Users\\sam\\projects\\hello-app
 $ ls -Force
+
+    Directory: C:\\Users\\sam\\projects\\hello-app
+
 Mode                 LastWriteTime         Length Name
 ----                 -------------         ------ ----
 -a----        12/20/2026   2:10 PM             48 hello.py
+
 $ python hello.py
 Hello from the terminal!
 $ cd ..
 $ pwd
+
+Path
+----
 C:\\Users\\sam\\projects`,
       notes: {
         1: ['Runs pwd (Print Working Directory) with no arguments.', 'Shows which folder PowerShell is currently standing in before you move or create anything.'],
-        2: ['Output of pwd: your home directory on Windows.', 'Confirms you are starting in C:\\Users\\sam.'],
-        3: ['Runs mkdir (Make Directory) to create a projects folder and a hello-app folder inside it.', 'PowerShell\'s mkdir automatically creates any missing parent folders along the path.'],
-        4: ['Runs cd (Change Directory) with the relative path projects\\hello-app.', 'Moves your working directory inside the new hello-app folder.'],
-        5: ['Runs pwd again to confirm your new location.', 'Good habit after cd so you never run commands in the wrong folder.'],
-        6: ['Output of pwd: you are now inside C:\\Users\\sam\\projects\\hello-app.', 'Every file command from here acts inside hello-app.'],
-        7: ['Runs ls (list files) with the -Force flag.', 'In PowerShell, ls lists folder contents and -Force reveals hidden files and folders (such as .venv later).'],
-        8: ['Column header printed by PowerShell\'s ls.', 'Labels file mode, timestamp, byte size, and name.'],
-        9: ['Separator line printed under the header.', 'Visual divider from PowerShell.'],
-        10: ['Lists hello.py inside hello-app (assuming you saved it there in VS Code).', 'Confirms hello.py is present in your current working directory.'],
-        11: ['Runs the python interpreter with hello.py as its argument.', 'Executes the Python script inside the current folder.'],
-        12: ['Output printed by hello.py.', 'Proves Python found hello.py and ran it cleanly.'],
-        13: ['Runs cd with the .. argument (parent directory).', 'Walks one folder back up from hello-app to projects.'],
-        14: ['Runs pwd once more after moving up.', 'Verifies that cd .. moved you up one level.'],
-        15: ['Output of pwd: C:\\Users\\sam\\projects.', 'Confirms you left hello-app and are standing in projects.']
+        3: ['PowerShell prints its answers as small tables. "Path" is the column heading.', 'The heading and the dashes under it are part of the output, not something you type.'],
+        5: ['Output of pwd: your home directory on Windows.', 'Confirms you are starting in C:\\Users\\sam.'],
+        7: ['Runs mkdir (Make Directory) to create a projects folder and a hello-app folder inside it.', 'PowerShell\'s mkdir automatically creates any missing parent folders along the path.'],
+        9: ['PowerShell reports which folder it created the new folder in.', 'Unlike macOS and Linux, PowerShell\'s mkdir prints a short report of what it made.'],
+        13: ['The new hello-app folder. The d in the Mode column means "directory" (folder).', 'Confirms the folder now exists. mkdir did not move you into it.'],
+        15: ['Runs cd (Change Directory) with the relative path projects\\hello-app.', 'Moves your working directory inside the new hello-app folder.'],
+        16: ['Runs ls (list files) with the -Force flag.', 'In PowerShell, ls lists folder contents and -Force also shows hidden files and folders (such as .venv later).'],
+        18: ['The heading tells you which folder is being listed.', 'Here it confirms you are now inside hello-app.'],
+        22: ['hello.py, the file you saved into hello-app from VS Code (Lesson 3). 48 is its size in bytes.', 'Confirms hello.py is in your current working directory, so Python will find it.'],
+        24: ['Runs the python interpreter with hello.py as its argument.', 'Executes the Python script inside the current folder.'],
+        25: ['Output printed by hello.py.', 'Proves Python found hello.py and ran it cleanly.'],
+        26: ['Runs cd with the .. argument (parent directory).', 'Walks one folder back up from hello-app to projects.'],
+        27: ['Runs pwd once more after moving up.', 'Verifies that cd .. moved you up one level.'],
+        31: ['Output of pwd: C:\\Users\\sam\\projects.', 'Confirms you left hello-app and are standing in projects.']
       }
     },
     {
@@ -768,11 +801,11 @@ $ pwd
    - Windows PowerShell: \`C:\\Users\\sam\`
    - macOS: \`/Users/sam\`
    - Linux: \`/home/sam\`
-2. **\`pwd\`** prints that exact starting path. Nothing changes; you are still in your home directory.
+2. **\`pwd\`** prints that exact starting path. (PowerShell puts a small \`Path\` heading above it.) Nothing changes; you are still in your home directory.
 3. **\`mkdir projects\\hello-app\`** (Windows) or **\`mkdir -p projects/hello-app\`** (macOS/Linux) creates two nested folders inside your home directory. Note that **\`mkdir\` does NOT move you into the new folder**—you are still standing in your home directory!
 4. **\`cd projects\\hello-app\`** (or \`cd projects/hello-app\`) walks down two levels. Your working directory is now \`C:\\Users\\sam\\projects\\hello-app\` (Windows) or \`/Users/sam/projects/hello-app\` (macOS).
-5. **\`pwd\`** confirms you arrived inside \`hello-app\`.
-6. **\`ls -Force\`** (Windows) or **\`ls -la\`** (macOS/Linux) peeks inside \`hello-app\` and lists \`hello.py\` (along with hidden dot-entries on macOS/Linux). Your working directory is still \`hello-app\`.
+5. **\`pwd\`** (macOS/Linux) confirms you arrived inside \`hello-app\`. On Windows, the \`Directory:\` heading printed by the next command tells you the same thing.
+6. **\`ls -Force\`** (Windows) or **\`ls -la\`** (macOS/Linux) peeks inside \`hello-app\` and lists \`hello.py\` (along with hidden dot-entries on macOS/Linux). This example assumes you saved \`hello.py\` there from VS Code; in a brand-new folder the list would be empty. Your working directory is still \`hello-app\`.
 7. **\`python hello.py\`** (or \`python3 hello.py\`) looks inside your current folder (\`hello-app\`), finds \`hello.py\`, runs it, and prints \`Hello from the terminal!\`.
 8. **\`cd ..\`** steps up one level to the [[parent directory]]. Your working directory is now \`C:\\Users\\sam\\projects\` (Windows) or \`/Users/sam/projects\` (macOS).
 9. **\`pwd\`** confirms you are now standing in \`projects\`. Notice that if you tried \`python hello.py\` here, it would fail because \`hello.py\` lives inside \`hello-app\`, one room down!`,
@@ -792,11 +825,11 @@ C:\\Users\\sam\\projects`,
       md: 'Without quotes, the terminal treats spaces as separators between multiple arguments.',
       code: { lang: 'terminal', src: `$ cd My Projects` },
       error: `bash: cd: too many arguments`,
-      fix: `Put double quotes around any path containing spaces: \`cd "My Projects"\` (and in PowerShell, \`cd "My Projects"\` avoids \`A positional parameter cannot be found that accepts argument 'Projects'\`). Even better, name coding folders with hyphens like \`my-projects\` so you never need quotes!`
+      fix: `(On macOS, zsh words the same problem differently: \`cd: string not in pwd: My\`.) Put double quotes around any path containing spaces: \`cd "My Projects"\` (and in PowerShell, \`cd "My Projects"\` avoids \`A positional parameter cannot be found that accepts argument 'Projects'\`). Even better, name coding folders with hyphens like \`my-projects\` so you never need quotes!`
     },
     {
       title: 'Forgetting the space in cd ..',
-      md: 'Typing `cd..` glued together without a space makes the shell search for a program named `cd..`.',
+      md: 'Typing `cd..` glued together without a space makes the shell on macOS and Linux search for a program named `cd..`. (Windows PowerShell happens to accept `cd..` as a built-in shortcut, so it works there, but the habit fails as soon as you use another computer.)',
       code: { lang: 'terminal', src: `$ cd..` },
       error: `zsh: command not found: cd..`,
       fix: `Always put a space between the command (\`cd\`) and its argument (\`..\`): \`cd ..\`.`
@@ -925,7 +958,7 @@ Notice the \`source\` keyword on macOS and Linux! Normally when you run a script
 The very first time you run \`.venv\\Scripts\\Activate.ps1\` in Windows PowerShell, Windows often blocks it for safety and prints:
 *\`Activate.ps1 cannot be loaded because running scripts is disabled on this system.\`*
 
-That is PowerShell's [[execution policy]] protecting you from random downloaded scripts. To allow scripts you created on your own machine (for your user account only), run this command **once**:
+That is PowerShell's [[execution policy]] protecting you from random downloaded scripts. To allow scripts you created on your own machine (for your user account only), run this command **once**. If PowerShell asks *"Do you want to change the execution policy?"*, type \`Y\` and press **Enter**:
 
 \`\`\`powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
@@ -1013,14 +1046,14 @@ $`,
 3. **You run the activation command** for your terminal (\`.venv\\Scripts\\Activate.ps1\`, \`.venv\\Scripts\\activate.bat\`, or \`source .venv/bin/activate\`). Activation does **not** move your [[working directory]]—you are still standing in \`todo-app\`. Instead, it temporarily places \`.venv\\Scripts\` (or \`.venv/bin\`) at the **very front** of this terminal window's [[PATH|path variable]].
 4. **Your prompt adds \`(.venv)\`** to remind you which box is open. Whenever you type \`python\` or \`pip\` now, the terminal checks the front of PATH first and picks the copies inside \`.venv\`.
 5. **When you type \`deactivate\`**, the script removes \`.venv\` from the front of PATH and removes \`(.venv)\` from your prompt. Your \`.venv\` folder and everything installed inside it stay safely on disk, waiting for next time you activate it!`,
-  output: `(.venv) Python 3.13.2`,
+  output: `Python 3.13.2`,
   mistakes: [
     {
       title: 'PowerShell blocks Activate.ps1 with an execution-policy error',
       md: 'On a fresh Windows computer, PowerShell blocks `.ps1` scripts by default.',
       code: { lang: 'terminal', src: `$ .venv\\Scripts\\Activate.ps1` },
       error: `.venv\\Scripts\\Activate.ps1 : File C:\\Users\\sam\\todo-app\\.venv\\Scripts\\Activate.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies.`,
-      fix: `Run \`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\` once in PowerShell, press **Enter**, then run \`.venv\\Scripts\\Activate.ps1\` again.`
+      fix: `Run \`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\` once in PowerShell and press **Enter**. If it asks *"Do you want to change the execution policy?"*, type \`Y\` and press **Enter**. Then run \`.venv\\Scripts\\Activate.ps1\` again. (\`-Scope CurrentUser\` limits the change to your own Windows account; \`RemoteSigned\` allows scripts made on your computer but still blocks unsigned scripts downloaded from the internet.)`
     },
     {
       title: 'Forgetting "source" on macOS or Linux',
@@ -1157,7 +1190,7 @@ Even inside an active \`.venv\`, writing **\`python -m pip install flask\`** is 
 4. **\`pip uninstall flask\`**
    Removes a package from \`.venv\`. pip prints which files will be removed and asks \`Proceed (Y/n)?\`. Type \`y\` and press **Enter** (or pass the \`-y\` flag to confirm right away).
 5. **\`pip freeze > requirements.txt\`**
-   \`pip freeze\` prints every installed package in \`name==version\` format (for example \`Flask==3.1.0\`). The **\`>\`** symbol is [[redirection]]—instead of printing that list on your screen, the terminal writes it into a file named \`[[requirements.txt]]\`.
+   \`pip freeze\` prints every installed package in \`name==version\` format (for example \`Flask==3.1.0\`). The **\`>\`** symbol is [[redirection]]—instead of printing that list on your screen, the terminal writes it into a file named [[requirements.txt]].
 6. **\`pip install -r requirements.txt\`**
    When someone downloads your project from GitHub (or you deploy your app to a server), they create a fresh \`.venv\`, activate it, and run this command. The **\`-r\`** flag means **"read package names from this requirements file"** and installs every listed package at those exact versions.
 
@@ -1180,6 +1213,7 @@ Flask        3.1.0
 itsdangerous 2.2.0
 Jinja2       3.1.5
 MarkupSafe   3.0.2
+pip          25.0
 Werkzeug     3.1.3
 (.venv) $ pip show flask
 Name: Flask
@@ -1204,25 +1238,26 @@ Uninstalling Flask-3.1.0:
       8: ['itsdangerous: helps Flask sign session cookies safely.', 'Installed automatically as a Flask dependency.'],
       9: ['Jinja2: the template engine Flask uses to render HTML pages.', 'Installed automatically as a Flask dependency.'],
       10: ['MarkupSafe: prevents HTML injection inside Jinja2 templates.', 'Installed automatically as a dependency of Jinja2 and Flask.'],
-      11: ['Werkzeug: the core HTTP toolkit underneath Flask.', 'Installed automatically as a Flask dependency.'],
-      12: ['Inspects metadata for the flask package.', 'Useful for checking a package\'s version, dependencies, and install location.'],
-      13: ['Prints the official package name.', 'Part of pip show output.'],
-      14: ['Prints the installed version number.', 'Confirms which release of Flask is active.'],
-      15: ['Prints a one-line summary of the package.', 'Helps verify you installed the package you meant to install.'],
-      16: ['Shows the folder on disk where Flask was placed.', 'Seeing .venv inside this path proves Flask did not leak into system Python!'],
-      17: ['Lists the packages Flask depends on.', 'Explains why pip list showed seven packages instead of one.'],
-      18: ['Runs pip freeze and uses > redirection to save the output into requirements.txt.', 'Creates a reproducible snapshot of exact package versions for teammates or servers.'],
-      19: ['Uninstalls Flask; the -y flag answers "yes" automatically instead of pausing at Proceed (Y/n)?.', 'Shows how cleanly packages can be removed from a virtual environment.'],
-      20: ['pip confirms it found Flask 3.1.0.', 'Feedback before removal.'],
-      21: ['pip prints what it is removing.', 'Status line from pip uninstall.'],
-      22: ['Confirms Flask was uninstalled cleanly.', 'Note: dependencies installed with Flask stay until removed or rebuilt.'],
-      23: ['Reads requirements.txt via the -r flag and installs every listed package at its pinned version.', 'Rebuilds your exact environment—including reinstalling Flask 3.1.0—in one step.']
+      11: ['pip itself. It was already inside .venv before you installed anything.', 'Every new virtual environment comes with its own copy of pip, so pip list shows it too. (pip freeze leaves it out, because it is a tool, not part of your app.)'],
+      12: ['Werkzeug: the core HTTP toolkit underneath Flask.', 'Installed automatically as a Flask dependency.'],
+      13: ['Inspects metadata for the flask package.', 'Useful for checking a package\'s version, dependencies, and install location. (pip show prints a few more lines, such as Home-page and License; they are trimmed here to keep the example short.)'],
+      14: ['Prints the official package name.', 'Part of pip show output.'],
+      15: ['Prints the installed version number.', 'Confirms which release of Flask is active.'],
+      16: ['Prints a one-line summary of the package.', 'Helps verify you installed the package you meant to install.'],
+      17: ['Shows the folder on disk where Flask was placed.', 'Seeing .venv inside this path proves Flask did not leak into system Python!'],
+      18: ['Lists the packages Flask depends on.', 'Explains why pip list showed Flask plus six helper packages (and pip itself) instead of only Flask.'],
+      19: ['Runs pip freeze and uses > redirection to save the output into requirements.txt.', 'Creates a reproducible snapshot of exact package versions for teammates or servers.'],
+      20: ['Uninstalls Flask; the -y flag answers "yes" automatically instead of pausing at Proceed (Y/n)?.', 'Shows how cleanly packages can be removed from a virtual environment.'],
+      21: ['pip confirms it found Flask 3.1.0.', 'Feedback before removal.'],
+      22: ['pip prints what it is removing.', 'Status line from pip uninstall.'],
+      23: ['Confirms Flask was uninstalled cleanly.', 'Note: dependencies installed with Flask stay until removed or rebuilt.'],
+      24: ['Reads requirements.txt via the -r flag and installs every listed package at its pinned version.', 'Rebuilds your exact environment—including reinstalling Flask 3.1.0—in one step.']
     }
   },
   walkthrough: `Notice how every command above runs while \`(.venv)\` is shown in the [[prompt]]:
 
 1. **\`python -m pip install flask\`** connects to [[PyPI|pypi]], looks up \`Flask\`, downloads Flask and its six helper [[dependencies|dependency]], and saves all seven inside \`.venv\`'s \`site-packages\` folder.
-2. **\`pip list\`** reads that \`site-packages\` folder and prints a neat table of the seven installed packages and their versions.
+2. **\`pip list\`** reads that \`site-packages\` folder and prints a neat table of the installed packages and their versions: Flask, its six helpers, and pip itself (which every virtual environment starts with).
 3. **\`pip show flask\`** inspects Flask's metadata. Look at the **Location** line: it contains \`.venv\`, proving your global Python was untouched.
 4. **\`pip freeze > requirements.txt\`** outputs the exact pinned list (such as \`Flask==3.1.0\`) and writes it into a new file named \`requirements.txt\` in your project folder, leaving your screen clean.
 5. **\`pip uninstall -y flask\`** deletes Flask from \`.venv\`. Without \`-y\`, pip pauses and asks \`Proceed (Y/n)?\`.
@@ -1356,7 +1391,7 @@ Whenever Python or \`pip\` behaves unexpectedly, run these checks in your termin
 
 | Symptom / Error Clue | What It Means | Exact Fix |
 |---|---|---|
-| \`'python' is not recognized as an internal or external command\` (Windows) | Windows checked every folder in [[PATH|path variable]] and did not find \`python.exe\`. | Re-run the \`python.org\` installer -> click **Modify** -> **Next** -> tick **Add Python to environment variables** -> **Install**. Then **restart your terminal**. |
+| \`The term 'python' is not recognized as the name of a cmdlet...\` (Windows PowerShell) | Windows checked every folder in [[PATH|path variable]] and did not find \`python.exe\`. | Re-run the \`python.org\` installer -> click **Modify** -> **Next** -> tick **Add Python to environment variables** -> **Install**. Then **restart your terminal**. |
 | \`command not found: python\` (macOS / Linux) | macOS and most Linux distros use the command name \`python3\` outside a virtual environment. | Type \`python3\` instead of \`python\` (or activate \`.venv\`, where \`python\` works!). If \`python3\` is also missing, install Python per Lesson 1. |
 | Typing \`python\` opens the **Microsoft Store** (Windows) | Windows's built-in "App Execution Alias" shortcuts intercepted \`python\` before real Python was found. | Install from \`python.org\` with **Add python.exe to PATH** ticked. You can also turn off the fake aliases in **Windows Settings -> Apps -> Advanced app settings -> App execution aliases** (toggle off the two \`App Installer\` entries for \`python.exe\` and \`python3.exe\`). |
 | PATH fixed, yet the **open terminal** still fails | A terminal reads [[PATH|path variable]] only at the moment it opens. | Close every open terminal window (and VS Code) completely, then open a fresh one. |
@@ -1370,7 +1405,7 @@ Whenever Python or \`pip\` behaves unexpectedly, run these checks in your termin
       h: 'How to fix PATH on Windows without uninstalling',
       md: `If you already installed Python on Windows and forgot the PATH checkbox, you do **not** need to uninstall and start over:
 
-1. Double-click the same \`python-3.13.x-amd64.exe\` installer file in your **Downloads** folder (or find **Python** in Windows *Installed apps* -> **Modify**).
+1. Double-click the same \`python-3.x.y-amd64.exe\` installer file in your **Downloads** folder (or find **Python** in Windows *Installed apps* -> **Modify**).
 2. Click **Modify** (keep all default checkboxes checked) and click **Next**.
 3. On the **Advanced Options** screen, tick **Add Python to environment variables**.
 4. Click **Install**, let it finish, and **close and reopen** PowerShell (and VS Code) so they load the updated PATH.`
@@ -1379,7 +1414,7 @@ Whenever Python or \`pip\` behaves unexpectedly, run these checks in your termin
       h: 'Checking whether VS Code and your terminal agree',
       md: `Look at two places whenever Flask or another package claims to be missing:
 
-1. **Bottom-right corner of VS Code**: does it say \`('.venv': venv)\`? If not, run **Python: Select Interpreter** and choose the \`.venv\` entry inside your project folder.
+1. **Bottom-right corner of VS Code** (with a \`.py\` file open): does the Python version shown there mention \`.venv\`, as in \`3.13.2 ('.venv': venv)\`? The exact wording depends on your version of the Python extension. If \`.venv\` is not mentioned, run **Python: Select Interpreter** and choose the \`.venv\` entry inside your project folder.
 2. **Your terminal prompt**: does it start with \`(.venv)\`? If you opened a terminal *before* selecting \`.venv\`, either run the activation command manually or trash the terminal tab (trash-can icon) and open a fresh **Terminal -> New Terminal**—VS Code activates \`.venv\` automatically in new terminals once selected!`
     }
   ],
@@ -1441,8 +1476,8 @@ pip 25.0 from C:\\Users\\sam\\projects\\todo-app\\.venv\\Lib\\site-packages\\pip
     },
     {
       title: 'Windows opens the Microsoft Store instead of running Python',
-      md: 'You typed `python --version` in PowerShell and the Microsoft Store app popped up.',
-      code: { lang: 'terminal', src: `$ python --version\n# (Microsoft Store opens instead of printing a version)` },
+      md: 'Typing `python` on its own in PowerShell makes the Microsoft Store app pop up. Typing `python --version` prints the message below instead. Both come from the same Windows placeholder, which stands in for Python until the real one is on PATH.',
+      code: { lang: 'terminal', src: `$ python --version` },
       error: `Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Manage App Execution Aliases.`,
       fix: `1) Re-run the \`python.org\` installer -> **Modify** -> tick **Add Python to environment variables**, and restart PowerShell. 2) Also open **Windows Settings -> Apps -> Advanced app settings -> App execution aliases** and turn **Off** the \`python.exe\` and \`python3.exe\` App Installer aliases.`
     },
@@ -1457,7 +1492,7 @@ pip 25.0 from C:\\Users\\sam\\projects\\todo-app\\.venv\\Lib\\site-packages\\pip
       title: 'Testing PATH in an already-open terminal after modifying Python',
       md: 'You ticked "Add Python to environment variables" in the installer, switched straight back to the PowerShell window you opened earlier, and ran `python --version`.',
       code: { lang: 'terminal', src: `$ python --version` },
-      error: `'python' is not recognized as an internal or external command,\noperable program or batch file.`,
+      error: `python : The term 'python' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.`,
       fix: `A terminal captures PATH when it starts. Close that terminal window (and restart VS Code if needed), open a **new** terminal, and run \`python --version\` again.`
     }
   ],

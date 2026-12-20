@@ -33,6 +33,9 @@ HARNESS = Path(__file__).resolve().parent / "harness.py"
 REQUIRED = ["goal", "analogy", "explain", "code", "walkthrough", "mistakes", "exercise", "quiz", "recap"]
 BANNED = re.compile(r"\b(just|simply)\b", re.I)
 GLOSS = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
+PROMPT = re.compile(r"^(\([\w.-]+\) )?(\$|PS [^>]*>|>>>)(?: |$)")   # same as PROMPT in js/app.js
+CODE_SPAN = re.compile(r"`[^`\n]*`")
+MD_KEYS = {"md", "explain", "walkthrough", "fix", "solutionMd", "analogy", "goal", "recap", "q", "h", "title", "options", "hints"}
 
 
 def load():
@@ -110,6 +113,27 @@ def main(argv):
                 if key not in glossary:
                     P(f"unknown glossary key [[{m.group(0)[2:-2]}]]")
 
+        # markdown pitfalls: an odd number of backticks in a paragraph breaks every code span after it,
+        # and [[term]] inside `code` is shown literally instead of as a glossary link
+        def md_strings(obj, key=None):
+            if isinstance(obj, str):
+                if key in MD_KEYS:
+                    yield obj
+            elif isinstance(obj, dict):
+                for k, v in obj.items():
+                    yield from md_strings(v, k if k in MD_KEYS else key if key in MD_KEYS and k not in ("src", "error", "output") else k)
+            elif isinstance(obj, list):
+                for v in obj:
+                    yield from md_strings(v, key)
+        for s in md_strings(L):
+            body = re.sub(r"```[\s\S]*?```", "", s)
+            for par in re.split(r"\n\s*\n", body):
+                if par.count("`") % 2:
+                    W("odd number of backticks (a stray ` breaks inline code): " + par.strip()[:80].replace("\n", " "))
+            for m in CODE_SPAN.finditer(body):
+                if "[[" in m.group(0):
+                    W(f"glossary link inside backticks is shown literally: {m.group(0)}")
+
         quiz = L.get("quiz") or []
         if not 3 <= len(quiz) <= 5:
             P(f"quiz has {len(quiz)} questions (need 3-5)")
@@ -128,7 +152,7 @@ def main(argv):
             for n, line in enumerate(c.get("src", "").rstrip("\n").split("\n"), 1):
                 if line.strip() and str(n) not in notes and not line.strip().startswith("#") and c.get("lang") != "terminal":
                     W(f"code line {n} has no note: {line.strip()[:50]}")
-                if c.get("lang") == "terminal" and line.startswith("$ ") and str(n) not in notes:
+                if c.get("lang") == "terminal" and PROMPT.match(line) and PROMPT.sub("", line).strip() and str(n) not in notes:
                     W(f"terminal command on line {n} has no note")
 
         def check_run(label, code, expected=None, expect_error=None, trace=False):

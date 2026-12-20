@@ -91,7 +91,10 @@
       if (/^\s*\|/.test(line)) {
         const rows = [];
         while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
-        const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        // A "|" inside [[shown|key]], inside `code`, or written as \| is part of the cell, not a column break.
+        const cells = r => r.trim().replace(/^\||\|$/g, '')
+          .replace(/\[\[[^\]]*\]\]|`[^`]*`|\\\|/g, s => s.replace(/\\?\|/g, '\u0001'))
+          .split('|').map(c => c.trim().replace(/\u0001/g, '|'));
         const body = rows.filter((r, idx) => !(idx === 1 && /^[\s|:-]+$/.test(r)));
         const [head, ...rest] = body;
         html += `<div class="table-wrap"><table><thead><tr>${cells(head).map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rest.map(r => `<tr>${cells(r).map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -100,13 +103,27 @@
       if (/^\s*[-*]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
         const ordered = /^\s*\d+\./.test(line);
         const re = ordered ? /^\s*\d+\.\s+/ : /^\s*[-*]\s+/;
-        const items = [];
-        while (i < lines.length && (re.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
-          if (re.test(lines[i])) items.push(lines[i].replace(re, ''));
-          else items[items.length - 1] += ' ' + lines[i].trim();
+        const start = ordered ? parseInt(line, 10) : 1;   // "4. ..." after a callout keeps counting from 4
+        const baseIndent = line.match(/^\s*/)[0].length;
+        const items = [];                                 // { text, sub: [] }
+        while (i < lines.length) {
+          const l = lines[i];
+          const indent = l.match(/^\s*/)[0].length;
+          if (re.test(l) && indent <= baseIndent + 1) items.push({ text: l.replace(re, ''), sub: [] });
+          else if (items.length && indent >= baseIndent + 2 && /^\s*[-*]\s+/.test(l)) items[items.length - 1].sub.push(l.replace(/^\s*[-*]\s+/, ''));
+          else if (items.length && indent >= baseIndent + 2 && l.trim()) {
+            const it = items[items.length - 1];
+            if (it.sub.length) it.sub[it.sub.length - 1] += ' ' + l.trim(); else it.text += ' ' + l.trim();
+          } else if (items.length && !l.trim()) {
+            // a blank line between items keeps one list (so numbering continues); otherwise the list ends
+            let j = i + 1; while (j < lines.length && !lines[j].trim()) j++;
+            if (j < lines.length && re.test(lines[j]) && lines[j].match(/^\s*/)[0].length <= baseIndent + 1) { i = j; continue; }
+            break;
+          } else break;
           i++;
         }
-        html += `<${ordered ? 'ol' : 'ul'}>${items.map(t => `<li>${inline(t)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`;
+        const tag = ordered ? 'ol' : 'ul';
+        html += `<${tag}${ordered && start > 1 ? ` start="${start}"` : ''}>${items.map(t => `<li>${inline(t.text)}${t.sub.length ? `<ul>${t.sub.map(s => `<li>${inline(s)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</${tag}>`;
         continue;
       }
       const buf = [];
@@ -122,17 +139,23 @@
   const LANG_NAMES = { python: 'Python', terminal: 'Terminal', powershell: 'PowerShell', bash: 'Terminal', shell: 'Terminal', html: 'HTML', jinja: 'HTML template', css: 'CSS', sql: 'SQL', javascript: 'JavaScript', json: 'JSON', http: 'HTTP message', text: 'Text' };
   let uid = 0;
 
+  // A prompt the learner does not type: "$ ", "PS C:\Users\sam> ", ">>> ", optionally after "(.venv) ".
+  const PROMPT = /^(\([\w.-]+\) )?(\$|PS [^>]*>|>>>)(?: |$)/;
   function terminalLines(src) {
-    // "$ cmd" lines are typed by the learner; other lines are output.
+    // prompt lines are typed by the learner; other lines are output.
     return src.split('\n').map(line => {
-      if (/^\$ /.test(line)) return `<span class="t-prompt">$ </span>${H.highlightLines(line.slice(2), 'shell')[0]}`;
-      if (/^PS [^>]*> /.test(line)) { const p = line.match(/^PS [^>]*> /)[0]; return `<span class="t-prompt">${esc(p)}</span>${H.highlightLines(line.slice(p.length), 'shell')[0]}`; }
+      const m = line.match(PROMPT);
+      if (m) return `<span class="t-prompt">${esc(m[0])}</span>${H.highlightLines(line.slice(m[0].length), 'shell')[0]}`;
       return `<span class="t-out">${esc(line)}</span>`;
     });
   }
   function copyText(code) {
     if (code.lang === 'terminal') {
-      return code.src.split('\n').filter(l => /^\$ |^PS [^>]*> /.test(l)).map(l => l.replace(/^\$ |^PS [^>]*> /, '')).join('\n');
+      // Copy only the commands. Comment-only lines are skipped (zsh on macOS errors on a pasted "# ..." line),
+      // unless the block has nothing else, like an exercise starter.
+      const cmds = code.src.split('\n').filter(l => PROMPT.test(l)).map(l => l.replace(PROMPT, '')).filter(l => l.trim());
+      const real = cmds.filter(l => !/^\s*#/.test(l));
+      return (real.length ? real : cmds).join('\n');
     }
     return code.src;
   }
@@ -247,15 +270,18 @@
       $('#' + b.getAttribute('aria-controls'), box).hidden = !on;
     });
     const label = btn.textContent.toLowerCase();
-    const os = ['windows', 'macos', 'linux'].find(o => label.includes(o));
-    if (os) store.set('pyweb.os', os);
+    // Remember the learner's OS, but only from a tab that names exactly one ("macOS & Linux" says nothing).
+    const os = ['windows', 'macos', 'linux'].filter(o => label.includes(o));
+    if (os.length === 1) store.set('pyweb.os', os[0]);
   }
 
   /* ---------------- diagrams ---------------- */
   function diagram(key) {
     const d = window.Diagrams[key]; if (!d) return '';
     const g = d();
-    return `<figure class="diagram">${g.svg}<figcaption>${inline(g.caption)}</figcaption></figure>`;
+    // Use the full description as the SVG's accessible name (the inline aria-label is only a short title).
+    const svg = g.alt ? g.svg.replace(/aria-label="[^"]*"/, `aria-label="${esc(g.alt).replace(/"/g, '&quot;')}"`) : g.svg;
+    return `<figure class="diagram">${svg}<figcaption>${inline(g.caption)}</figcaption></figure>`;
   }
 
   /* ---------------- step-through visualizer ---------------- */
@@ -350,6 +376,7 @@
     ta.addEventListener('scroll', () => { hl.parentElement.scrollLeft = ta.scrollLeft; hl.parentElement.scrollTop = ta.scrollTop; });
     ta.addEventListener('keydown', e => {
       if (e.key === 'Escape') { escPressed = true; return; }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); $('[data-run]', el).click(); return; }
       if (e.key === 'Tab' && !escPressed && !e.shiftKey) {
         e.preventDefault();
         const s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); sync();
@@ -358,7 +385,7 @@
         const s = ta.selectionStart; const before = ta.value.slice(0, s); const cur = before.split('\n').pop();
         let ind = cur.match(/^\s*/)[0]; if (/:\s*$/.test(cur)) ind += '    ';
         e.preventDefault(); ta.setRangeText('\n' + ind, s, ta.selectionEnd, 'end'); sync();
-      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { $('[data-run]', el).click(); }
+      }
       if (e.key !== 'Tab') escPressed = false;
     });
     sync();
@@ -487,7 +514,7 @@
       const items = Object.keys(c.notes || {}).map(Number).sort((a, b) => a - b).map(n => {
         const note = c.notes[n]; const [what, why] = Array.isArray(note) ? note : [note, ''];
         let text = src[n - 1] || '';
-        if (c.lang === 'terminal') text = text.replace(/^\$ /, '');
+        if (c.lang === 'terminal') text = text.replace(PROMPT, '');
         return `<li><span class="b-line">Line ${n}</span><div><span class="b-code">${esc(text.trim() || ' ')}</span><div>${inline(what)}</div>${why ? `<div class="b-why"><b>Why it's needed:</b> ${inline(why)}</div>` : ''}</div></li>`;
       });
       return `<ol class="breakdown">${items.join('')}</ol>`;
@@ -517,7 +544,7 @@
       S('breakdown', 'Line by line', `<p>What each line does, and why it needs to be there.</p>` + breakdown(code));
       const trace = isPy && mainCode.trace ? stepper(id, mainCode) : '';
       S('run-trace', 'What happens when you run this', (trace ? md(L.walkthrough || 'Press **Next step** to walk through the program one line at a time. The highlighted line is the one Python is **about to run**. Watch the variables table: values that just changed are highlighted.') + trace : md(L.walkthrough)));
-      S('output', 'Expected output', L.output != null ? `<div class="output-block"><span class="label">${isPy ? 'When you run the program, you should see:' : 'You should see something like:'}</span>${esc(L.output)}</div>` : '');
+      S('output', 'Expected output', L.output != null ? `<div class="output-block"><span class="label">${isPy ? 'When you run the program, you should see:' : (Array.isArray(code) && code[0].label ? `Example output (${esc(code[0].label)}; other systems look similar):` : 'You should see something like:')}</span>${esc(L.output)}</div>` : '');
       if (isPy && mainCode.run) S('try-run', 'Run it yourself', `<p>This is real Python running in your browser. Change something (a name, a number), predict what will happen, then press <strong>Run</strong> to check your prediction.</p>` + runner(mainCode, mainCode.file ? 'Run ' + mainCode.file : 'Run it here'));
     }
     S('mistakes', 'Common mistakes', (L.mistakes || []).length ? `<p>Errors are clues, not failures. Every programmer sees these messages daily. Learn to recognize them and they stop being scary.</p>` + L.mistakes.map(m => `
@@ -727,8 +754,14 @@
 
   /* ---------------- router ---------------- */
   let lastPage = '';
+  // The "Skip to content" link must not change the hash: "#main" is not a route and would show "page not found".
+  $('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); main.scrollIntoView({ block: 'start' }); });
   function route() {
-    const h = location.hash || '#/';
+    let h = location.hash || '#/';
+    if (!h.startsWith('#/')) {         // a plain in-page anchor, not a route: leave the page as it is
+      if (lastPage) return;
+      h = '#/';
+    }
     const parts = h.slice(2).split('/').map(decodeURIComponent);
     const page = parts[0] + '/' + (parts[1] || '');
     hideTip(); closeMenu();

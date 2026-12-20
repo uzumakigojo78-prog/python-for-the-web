@@ -9,13 +9,34 @@
   // input() reads from the "Input" box and echoes what was typed,
   // tracebacks hide Pyodide's own internals, and runaway loops are stopped.
   const HELPER = `
-import sys, builtins, traceback, os
+import sys, builtins, traceback, os, linecache
 
 class _TooLong(Exception):
     pass
 
+def _print_learner_traceback(e, extra_files):
+    # Show only the learner's own frames (main.py and their helper files), with source lines and ^^^ markers,
+    # exactly like a terminal would. Frames from this helper (for example input()) are hidden.
+    mine = lambda f: f.filename == 'main.py' or os.path.basename(f.filename) in extra_files
+    frames = traceback.extract_tb(e.__traceback__)
+    kept = [f for f in frames if mine(f)]
+    if len(kept) == len(frames) or not kept:
+        tb = e.__traceback__
+        while tb is not None and not mine(traceback.extract_tb(tb, limit=1)[0]):
+            tb = tb.tb_next
+        traceback.print_exception(type(e), e, tb)
+        return
+    sys.stderr.write('Traceback (most recent call last):\\n')
+    sys.stderr.write(''.join(traceback.StackSummary.from_list(kept).format()))
+    sys.stderr.write(''.join(traceback.format_exception_only(type(e), e)))
+
 def _run_learner_code(src, stdin_lines, extra_files):
     os.chdir('/home/pyodide')
+    # main.py is never written to disk, so tell linecache its text: tracebacks then show the failing line.
+    lines_ = src.splitlines(True)
+    if lines_ and not lines_[-1].endswith('\\n'):
+        lines_[-1] += '\\n'          # linecache does the same for real files
+    linecache.cache['main.py'] = (len(src), None, lines_, 'main.py')
     for name, text in extra_files.items():
         with open(name, 'w', encoding='utf-8') as f:
             f.write(text)
@@ -50,10 +71,7 @@ def _run_learner_code(src, stdin_lines, extra_files):
     except SyntaxError as e:
         traceback.print_exception(type(e), e, None)
     except BaseException as e:
-        tb = e.__traceback__
-        while tb is not None and tb.tb_frame.f_code.co_filename != 'main.py' and tb.tb_frame.f_code.co_filename not in extra_files:
-            tb = tb.tb_next
-        traceback.print_exception(type(e), e, tb)
+        _print_learner_traceback(e, extra_files)
     finally:
         sys.settrace(None)
         sys.stdout.flush()
