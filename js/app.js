@@ -368,7 +368,10 @@
   const PLAYS = {};
   const isPlayable = c => c && c.preview && ['html', 'css', 'javascript'].includes(c.lang);
   function buildDoc(lang, src, withHtml) {
-    const bridge = `<script>(function(){var send=function(k,a){parent.postMessage({pyweb:1,k:k,t:Array.prototype.map.call(a,function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*')};var l=console.log;console.log=function(){send('log',arguments);l.apply(console,arguments)};console.error=function(){send('err',arguments)};window.onerror=function(m,s,line){send('err',[m+(line?' (line '+line+')':'')])};document.addEventListener('submit',function(e){e.preventDefault();send('log',['(The form was submitted. In this practice area nothing is sent anywhere.)'])});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&!/^#/.test(a.getAttribute('href'))){e.preventDefault();send('log',['(Link clicked: '+a.getAttribute('href')+'. Links are not followed in this practice area.)'])}})})();<\/script>`;
+    // The bridge sends console output and errors to the page. Error line numbers are made relative to the
+    // learner's own code: for javascript, the previewWith HTML sits above the script, so its lines are subtracted.
+    const off = lang === 'javascript' ? (String(withHtml || '').match(/\n/g) || []).length : 0;
+    const bridge = `<script>(function(){var off=${off};var send=function(k,a){parent.postMessage({pyweb:1,k:k,t:Array.prototype.map.call(a,function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*')};var l=console.log;console.log=function(){send('log',arguments);l.apply(console,arguments)};console.info=console.log;console.warn=function(){send('err',arguments)};console.error=function(){send('err',arguments)};window.onerror=function(m,s,line){var n=line-off;send('err',[m+(n>0?' (line '+n+')':'')])};var said=function(){send('log',['(The form was submitted. In this practice area nothing is sent anywhere.)'])};document.addEventListener('submit',function(e){e.preventDefault();said()});HTMLFormElement.prototype.submit=said;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&!/^#/.test(a.getAttribute('href'))){e.preventDefault();send('log',['(Link clicked: '+a.getAttribute('href')+'. Links are not followed in this practice area.)'])}})})();<\/script>`;
     const base = '<meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;margin:12px;color:#1b2430;background:#fff}</style>';
     if (lang === 'css') return `<!DOCTYPE html><html><head>${base}${bridge}<style>${src}</style></head><body>${withHtml || ''}</body></html>`;
     if (lang === 'javascript') return `<!DOCTYPE html><html><head>${base}${bridge}</head><body>${withHtml || ''}<script>${src.replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
@@ -381,7 +384,7 @@
       <div class="runner-head"><span>${esc(title || 'Try it live')}</span><small>Edit the ${LANG_NAMES[code.lang]}; the result updates as you type.</small></div>
       <div class="editor-wrap"><pre aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${LANG_NAMES[code.lang]} editor. Press Escape, then Tab, to leave the editor.">${esc(code.src.replace(/\n$/, ''))}</textarea></div>
       <div class="runner-bar"><button class="btn small secondary" type="button" data-reset>Reset code</button><span class="runner-status">Result:</span></div>
-      <iframe class="play-frame" title="Live result of the code above" sandbox="allow-scripts allow-modals"></iframe>
+      <iframe class="play-frame" title="Live result of the code above" sandbox="allow-scripts allow-modals allow-forms"></iframe>
       ${code.lang === 'javascript' || /<script/i.test(code.src) ? '<pre class="runner-out play-console" aria-live="polite" aria-label="Console output"><span class="muted">Console output (from console.log) appears here.</span></pre>' : ''}
     </div>`;
   }
@@ -400,11 +403,12 @@
       if (out) out.innerHTML = '<span class="muted">Console output (from console.log) appears here.</span>';
       frame.srcdoc = buildDoc(code.lang, ta.value, code.previewWith);
     };
-    const sync = () => {
+    const paint = () => {
       hl.innerHTML = H.highlightLines(ta.value, code.lang).join('\n') + '\n';
       ta.style.height = 'auto'; ta.style.height = Math.max(140, ta.value.split('\n').length * 23 + 30) + 'px';
-      clearTimeout(t); t = setTimeout(render, 400);
     };
+    // typing re-renders after a short pause; the first render happens once, on mount
+    const sync = () => { paint(); clearTimeout(t); t = setTimeout(render, 400); };
     let escPressed = false;
     ta.addEventListener('input', sync);
     ta.addEventListener('scroll', () => { hl.parentElement.scrollLeft = ta.scrollLeft; });
@@ -414,7 +418,7 @@
       escPressed = false;
     });
     $('[data-reset]', el).addEventListener('click', () => { ta.value = code.src.replace(/\n$/, ''); sync(); });
-    sync(); render();
+    paint(); render();
   }
 
   const RUNNERS = {};

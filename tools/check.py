@@ -9,6 +9,11 @@ What it checks:
   * every Python example runs with real Python; `output` matches exactly
   * project / exercise solutions run (and match their `output` when given)
   * each "common mistake" raises the error type named on its error's last line
+    (dotted names such as json.decoder.JSONDecodeError are accepted)
+  * JavaScript code (main, project, exercise starter/solution, mistakes' fixed
+    code) passes `node --check`; mistakes' own code may be broken on purpose
+  * live previews: css/javascript previews have previewWith; html previews get a
+    light sanity check (unclosed common tags, <img> without alt)
   * no "just" / "simply" anywhere in lesson text
   * every [[glossary]] link points at a real glossary entry
   * every non-blank line of each main code example has a note
@@ -35,6 +40,8 @@ BANNED = re.compile(r"\b(just|simply)\b", re.I)
 GLOSS = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 PROMPT = re.compile(r"^(\([\w.-]+\) )?(\$|PS [^>]*>|>>>)(?: |$)")   # same as PROMPT in js/app.js
 CODE_SPAN = re.compile(r"`[^`\n]*`")
+EXC_LINE = re.compile(r"^((?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*(?:Error|Exception|Interrupt|Exit|Iteration))\b")
+HTML_PAIRS = ["div", "p", "form", "ul", "li", "section"]
 MD_KEYS = {"md", "explain", "walkthrough", "fix", "solutionMd", "analogy", "goal", "recap", "q", "h", "title", "options", "hints"}
 
 
@@ -75,6 +82,39 @@ def norm(s: str) -> str:
     return "\n".join(line.rstrip() for line in s.replace("\r\n", "\n").strip("\n").split("\n"))
 
 
+def js_syntax(src: str, workdir: Path) -> str | None:
+    """Return node's syntax-error message for this JavaScript, or None if it parses."""
+    workdir.mkdir(parents=True, exist_ok=True)
+    f = workdir / "snippet.js"
+    f.write_text(src, encoding="utf-8")
+    try:
+        res = subprocess.run(["node", "--check", str(f)], capture_output=True, text=True, encoding="utf-8", timeout=20)
+    except subprocess.TimeoutExpired:
+        return "node --check timed out"
+    if res.returncode == 0:
+        return None
+    lines = [ln for ln in res.stderr.replace(str(f), "line").splitlines() if ln.strip()]
+    msg = next((ln for ln in lines if re.match(r"^\w*Error\b", ln)), lines[-1] if lines else "syntax error")
+    where = next((ln.strip() for ln in lines if re.match(r"^line:\d+", ln.strip())), "")
+    return (msg + (f" ({where})" if where else "")).strip()
+
+
+def html_sanity(src: str) -> list[str]:
+    """Light checks for an HTML preview: unclosed common tags and images without alt text."""
+    out = []
+    body = re.sub(r"<!--[\s\S]*?-->", "", src)
+    body = re.sub(r"<(script|style)\b[\s\S]*?</\1\s*>", "", body, flags=re.I)
+    for tag in HTML_PAIRS:
+        opens = len(re.findall(rf"<{tag}(?=[\s>/])", body, re.I))
+        closes = len(re.findall(rf"</{tag}\s*>", body, re.I))
+        if opens != closes:
+            out.append(f"<{tag}> opened {opens} time(s) but closed {closes} time(s)")
+    for m in re.finditer(r"<img\b[^>]*>", body, re.I):
+        if not re.search(r"\salt\s*=", m.group(0), re.I):
+            out.append(f"<img> without alt text: {m.group(0)[:60]}")
+    return out
+
+
 def main(argv):
     only = set(a for a in argv if not a.startswith("-"))
     data = load()
@@ -88,7 +128,7 @@ def main(argv):
     order = [lid for m in data["course"]["modules"] for lid, _ in m["lessons"] if lid in lessons]
     traces = {}
     tmp = Path(tempfile.mkdtemp(prefix="pyweb-check-"))
-    counts = {"lessons": 0, "py_runs": 0}
+    counts = {"lessons": 0, "py_runs": 0, "js_checks": 0}
 
     for lid in order:
         if only and lid not in only:
@@ -165,11 +205,13 @@ def main(argv):
             if expect_error:
                 want = expect_error.strip().split("\n")[-1].split(":")[0].strip()
                 got = r.get("error_type")
-                if got != want:
+                if got != want.rsplit(".", 1)[-1]:
                     P(f"{label}: expected {want}, got {got or 'no error'}\n      {(r.get('error') or '').strip()[-300:]}")
                 else:
                     want_last = expect_error.strip().split("\n")[-1].strip()
-                    got_last = (r.get("error") or "").strip().split("\n")[-1].strip()
+                    got_lines = [ln.strip() for ln in (r.get("error") or "").strip().split("\n")]
+                    got_last = next((ln for ln in reversed(got_lines) if re.match(rf"^(\w+\.)*{re.escape(got)}\b", ln)),
+                                    got_lines[-1] if got_lines else "")
                     if want_last != got_last:
                         W(f"{label}: message differs\n      lesson: {want_last}\n      python: {got_last}")
                 return r
@@ -188,10 +230,41 @@ def main(argv):
                         W(f"trace has {len(r['steps'])} steps; consider a shorter example")
         for mi, m in enumerate(L.get("mistakes") or []):
             mc, err = m.get("code") or {}, (m.get("error") or "").strip()
-            if mc.get("lang") == "python" and re.match(r"^\w+(Error|Exception|Interrupt)\b", err.split("\n")[-1].strip()):
+            if mc.get("lang") == "python" and EXC_LINE.match(err.split("\n")[-1].strip()):
                 check_run(f"mistake{mi + 1}", m["code"], expect_error=m["error"])
             if m.get("fixed"):
                 check_run(f"mistake{mi + 1}-fixed", m["fixed"])
+        # JavaScript syntax (not mistakes' own code: that may be broken on purpose) and live previews
+        web = [(f"code{ci}", c) for ci, c in enumerate(codes)]
+        if L.get("project"):
+            web.append(("project", L["project"].get("code")))
+        if L.get("exercise"):
+            web += [("exercise-starter", L["exercise"].get("starter")), ("exercise-solution", L["exercise"].get("solution"))]
+        web += [(f"mistake{mi + 1}-fixed", m.get("fixed")) for mi, m in enumerate(L.get("mistakes") or [])]
+        for label, c in web:
+            if not isinstance(c, dict):
+                continue
+            lang = c.get("lang")
+            if lang == "javascript" and c.get("test") is not False:
+                counts["js_checks"] += 1
+                err = js_syntax(c.get("src", ""), tmp / f"{lid}-{label}-js")
+                if err:
+                    P(f"{label}: JavaScript syntax error: {err}")
+            if c.get("preview"):
+                if lang in ("css", "javascript") and not c.get("previewWith"):
+                    P(f"{label}: preview: true with lang {lang} needs previewWith (the HTML it applies to)")
+                if lang == "html":
+                    for w in html_sanity(c.get("src", "")):
+                        W(f"{label}: HTML preview: {w}")
+                if lang == "css" and c.get("previewWith"):
+                    for w in html_sanity(c["previewWith"]):
+                        W(f"{label}: previewWith HTML: {w}")
+                if lang == "javascript" and c.get("previewWith"):
+                    for w in html_sanity(c["previewWith"]):
+                        W(f"{label}: previewWith HTML: {w}")
+                if lang not in ("html", "css", "javascript"):
+                    W(f"{label}: preview: true only works for html, css or javascript (lang is {lang})")
+
         if L.get("project"):
             check_run("project", L["project"].get("code"), L["project"].get("output"))
         if L.get("exercise"):
@@ -211,7 +284,8 @@ def main(argv):
         print("WARN ", w)
     for p in problems:
         print("FAIL ", p)
-    print(f"\nChecked {counts['lessons']} lessons, ran {counts['py_runs']} Python programs: "
+    print(f"\nChecked {counts['lessons']} lessons, ran {counts['py_runs']} Python programs, "
+          f"checked {counts['js_checks']} JavaScript snippets: "
           f"{len(problems)} problems, {len(warnings)} warnings.")
     return 1 if problems else 0
 

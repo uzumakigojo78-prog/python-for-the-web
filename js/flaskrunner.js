@@ -1,0 +1,236 @@
+/* Flask lab: runs a learner's real Flask app inside the browser (Pyodide + micropip),
+   with a tiny "browser" (address bar, rendered page, request log) that talks to it
+   through Flask's own test client. Nothing is sent over the network except the one-time
+   download of Python and Flask.
+
+   Lesson data: a code object with lang 'python' and flask: true.
+     files:    { 'templates/index.html': '...', 'static/style.css': '...' }  (extra files, editable)
+     requests: [ { method: 'GET', path: '/' }, { method: 'POST', path: '/add', data: { item: 'milk' } } ]
+               (the first one is opened automatically; the checker sends all of them)
+*/
+(function () {
+  'use strict';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const FLASK_PIN = 'flask==3.1.*';
+  let flaskReady = null;
+
+  const LAB_PY = `
+import sys, os, shutil, builtins, traceback, importlib
+
+def _lab_start(src, files):
+    import flask
+    root = '/home/pyodide/flasklab'
+    if os.path.isdir(root):
+        shutil.rmtree(root)
+    os.makedirs(root)
+    os.chdir(root)
+    for name, text in dict(files).items():
+        d = os.path.dirname(name)
+        if d:
+            os.makedirs(d, exist_ok=True)
+        with open(name, 'w', encoding='utf-8') as f:
+            f.write(text)
+    with open('app.py', 'w', encoding='utf-8') as f:
+        f.write(src)
+    for m in [m for m in list(sys.modules) if m == 'app' or m.endswith('.py')]:
+        sys.modules.pop(m, None)
+    for name in dict(files):
+        if name.endswith('.py'):
+            sys.modules.pop(name[:-3].replace('/', '.'), None)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    importlib.invalidate_caches()
+    def _no_run(self, *a, **k):
+        print('(app.run() was skipped: in this practice area your app is already running. Use the address bar to visit pages.)')
+    flask.Flask.run = _no_run
+    global _lab_app, _lab_client
+    _lab_app = None
+    try:
+        mod = importlib.import_module('app')
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and not tb.tb_frame.f_code.co_filename.startswith(root):
+            tb = tb.tb_next
+        traceback.print_exception(type(e), e, tb)
+        return 'error'
+    for v in vars(mod).values():
+        if isinstance(v, flask.Flask):
+            _lab_app = v
+            break
+    if _lab_app is None:
+        print('No Flask app found. Create one with: app = Flask(__name__)', file=sys.stderr)
+        return 'error'
+    _lab_app.config['PROPAGATE_EXCEPTIONS'] = True
+    _lab_client = _lab_app.test_client()
+    return 'ok'
+
+def _lab_request(method, path, data):
+    data = dict(data) if data else None
+    try:
+        r = _lab_client.open(path, method=method, data=data, follow_redirects=False)
+    except BaseException as e:
+        root = '/home/pyodide/flasklab'
+        tb = e.__traceback__
+        frames = [f for f in traceback.extract_tb(tb) if f.filename.startswith(root)]
+        text = 'Traceback (most recent call last):\\n' + ''.join(traceback.StackSummary.from_list(frames).format()) + ''.join(traceback.format_exception_only(type(e), e))
+        text = text.replace(root + '/', '')
+        return {'status': '500 INTERNAL SERVER ERROR', 'code': 500, 'headers': [], 'body': '', 'ctype': 'text/html', 'location': '', 'error': text}
+    return {'status': r.status, 'code': r.status_code, 'headers': [list(h) for h in r.headers.items()],
+            'body': r.get_data(as_text=True), 'ctype': r.content_type or '', 'location': r.headers.get('Location') or '', 'error': ''}
+`;
+
+  async function ensureFlask(onStatus) {
+    const py = await window.PyRunner.load(onStatus);
+    if (!flaskReady) {
+      flaskReady = (async () => {
+        onStatus && onStatus('Installing Flask into the in-browser Python (first time only)…');
+        await py.loadPackage('micropip');
+        await py.runPythonAsync(`import micropip\nawait micropip.install('${FLASK_PIN}')`);
+        py.runPython(LAB_PY);
+        return py;
+      })().catch(e => { flaskReady = null; throw e; });
+    }
+    return flaskReady;
+  }
+
+  // Script injected into every rendered page: links and forms are sent back to the lab
+  // instead of leaving the frame, so the learner's own app handles them.
+  const BRIDGE = `<script>(function(){function go(m,u,d){parent.postMessage({flasklab:1,method:m,url:u,data:d},'*')}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^(https?:)?\\/\\//.test(h)||/^mailto:/.test(h)){e.preventDefault();return}if(h.charAt(0)==='#')return;e.preventDefault();go('GET',h)});
+document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,m=(f.getAttribute('method')||'GET').toUpperCase(),u=f.getAttribute('action')||'',d={};new FormData(f).forEach(function(v,k){d[k]=String(v)});if(e.submitter&&e.submitter.name)d[e.submitter.name]=e.submitter.value||'';go(m,u,d)});})();<\/script>`;
+
+  const LABS = {};
+  let n = 0;
+
+  function render(code, title) {
+    const id = 'fl' + (++n);
+    const files = Object.assign({ 'app.py': code.src.replace(/\n$/, '') }, code.files || {});
+    LABS[id] = { code, files: { ...files }, original: { ...files }, current: 'app.py', history: [] };
+    const first = (code.requests && code.requests[0]) || { method: 'GET', path: '/' };
+    const names = Object.keys(files);
+    return `<div class="runner flasklab" id="${id}">
+      <div class="runner-head"><span>${esc(title || 'Run your Flask app')}</span><small>Real Flask, running in your browser. Edit, press Run app, then visit pages below.</small></div>
+      ${names.length > 1 ? `<div class="lab-files" role="tablist" aria-label="Project files">${names.map((f, i) => `<button type="button" role="tab" data-file="${esc(f)}" aria-selected="${i === 0}">${esc(f)}</button>`).join('')}</div>` : ''}
+      <div class="editor-wrap"><pre aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor for app.py. Press Escape, then Tab, to leave the editor."></textarea></div>
+      <div class="runner-bar"><button class="btn small" type="button" data-start>Run app</button><button class="btn small secondary" type="button" data-reset>Reset all files</button><span class="runner-status" aria-live="polite">Press Run app to start your app.</span></div>
+      <div class="lab-browser" aria-label="Practice browser">
+        <form class="lab-address" data-go>
+          <label class="sr-only" for="${id}-m">HTTP method</label>
+          <select id="${id}-m"><option${first.method !== 'POST' ? ' selected' : ''}>GET</option><option${first.method === 'POST' ? ' selected' : ''}>POST</option></select>
+          <span class="lab-host" aria-hidden="true">http://127.0.0.1:5000</span>
+          <label class="sr-only" for="${id}-u">Path to visit</label>
+          <input id="${id}-u" value="${esc(first.path || '/')}" autocomplete="off" spellcheck="false">
+          <button class="btn small" type="submit" disabled>Go</button>
+        </form>
+        <iframe class="lab-frame" title="Page returned by your Flask app" sandbox="allow-scripts"></iframe>
+        <details class="lab-raw"><summary>Show the raw HTTP response</summary><pre class="lab-raw-text"></pre></details>
+        <pre class="runner-out lab-log" aria-live="polite" aria-label="Server log"><span class="muted">The server log appears here: every request your app receives, and any errors.</span></pre>
+      </div>
+    </div>`;
+  }
+
+  function mount(el) {
+    const lab = LABS[el.id];
+    const H = window.Highlight;
+    const ta = el.querySelector('textarea'), hl = el.querySelector('.editor-wrap pre code');
+    const status = el.querySelector('.runner-status'), log = el.querySelector('.lab-log');
+    const frame = el.querySelector('.lab-frame'), raw = el.querySelector('.lab-raw-text');
+    const form = el.querySelector('.lab-address'), method = form.querySelector('select'), addr = form.querySelector('input'), go = form.querySelector('button');
+    let running = false, py = null;
+    const langOf = f => f.endsWith('.py') ? 'python' : f.endsWith('.css') ? 'css' : f.endsWith('.js') ? 'javascript' : 'html';
+
+    const sync = () => {
+      lab.files[lab.current] = ta.value;
+      hl.innerHTML = H.highlightLines(ta.value, langOf(lab.current)).join('\n') + '\n';
+      ta.style.height = 'auto'; ta.style.height = Math.max(160, ta.value.split('\n').length * 23 + 30) + 'px';
+      if (running) { status.textContent = 'You changed the code. Press Run app to restart with your changes.'; }
+    };
+    const open = f => {
+      lab.current = f; ta.value = lab.files[f];
+      ta.setAttribute('aria-label', `Code editor for ${f}. Press Escape, then Tab, to leave the editor.`);
+      el.querySelectorAll('.lab-files button').forEach(b => b.setAttribute('aria-selected', b.dataset.file === f));
+      const keep = running; running = false; sync(); running = keep;
+    };
+    const write = (t, cls) => {
+      if (log.querySelector('.muted')) log.textContent = '';
+      const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = t; log.appendChild(s); log.scrollTop = 1e6;
+    };
+
+    let escPressed = false;
+    ta.addEventListener('input', sync);
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { escPressed = true; return; }
+      if (e.key === 'Tab' && !escPressed && !e.shiftKey) { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); sync(); }
+      else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+        const s = ta.selectionStart, cur = ta.value.slice(0, s).split('\n').pop();
+        let ind = cur.match(/^\s*/)[0]; if (lab.current.endsWith('.py') && /:\s*$/.test(cur)) ind += '    ';
+        e.preventDefault(); ta.setRangeText('\n' + ind, s, ta.selectionEnd, 'end'); sync();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); start(); }
+      escPressed = false;
+    });
+    el.querySelectorAll('.lab-files button').forEach(b => b.addEventListener('click', () => open(b.dataset.file)));
+    el.querySelector('[data-reset]').addEventListener('click', () => { lab.files = { ...lab.original }; open(lab.current); });
+
+    async function start() {
+      const btn = el.querySelector('[data-start]'); btn.disabled = true; go.disabled = true; running = false;
+      log.innerHTML = ''; frame.srcdoc = ''; raw.textContent = '';
+      try {
+        py = await ensureFlask(m => (status.textContent = m));
+        status.textContent = 'Starting your app…';
+        const out = [];
+        py.setStdout({ batched: t => out.push([t + '\n', '']) });
+        py.setStderr({ batched: t => out.push([t + '\n', 'err']) });
+        const files = { ...lab.files }; const src = files['app.py']; delete files['app.py'];
+        const fn = py.globals.get('_lab_start'); const pf = py.toPy(files);
+        let res; try { res = fn(src, pf); } finally { pf.destroy(); fn.destroy(); }
+        out.forEach(([t, c]) => write(t, c));
+        if (res !== 'ok') { status.textContent = 'Your app could not start. Read the error in the log below: it shows the file and line.'; return; }
+        running = true; go.disabled = false;
+        write(' * Running on http://127.0.0.1:5000 (inside your browser)\n', 'muted');
+        status.textContent = 'Your app is running.';
+        await request(method.value, addr.value || '/');
+      } catch (e) {
+        status.textContent = ''; write(String(e.message || e) + '\n', 'err');
+      } finally { btn.disabled = false; }
+    }
+
+    async function request(m, url, data, hops = 0) {
+      if (!running) return;
+      const u = new URL(url || '/', 'http://127.0.0.1:5000' + (addr.value.startsWith('/') ? addr.value : '/'));
+      const path = u.pathname + u.search;
+      method.value = m; addr.value = path;
+      const out = [];
+      py.setStdout({ batched: t => out.push([t + '\n', '']) });
+      py.setStderr({ batched: t => out.push([t + '\n', 'err']) });
+      const fn = py.globals.get('_lab_request'); const pd = py.toPy(data || {});
+      let r; try { r = fn(m, path, pd).toJs({ dict_converter: Object.fromEntries }); } finally { pd.destroy(); fn.destroy(); }
+      out.forEach(([t, c]) => write(t, c));
+      write(`${m} ${path}${data && Object.keys(data).length ? '  form: ' + JSON.stringify(data) : ''}  →  ${r.status}\n`, r.code >= 400 ? 'err' : '');
+      raw.textContent = `HTTP/1.1 ${r.status}\n${r.headers.map(h => h.join(': ')).join('\n')}\n\n${r.error || r.body}`;
+      if (r.error) {
+        write(r.error, 'err');
+        frame.srcdoc = `<body style="font-family:system-ui;padding:12px"><h1 style="font-size:20px">500 Internal Server Error</h1><p>Your Python code raised an error while handling <code>${esc(path)}</code>. The traceback is in the server log below: read it from the bottom up.</p></body>`;
+        return;
+      }
+      if (r.code >= 300 && r.code < 400 && r.location && hops < 5) {
+        write(`  (redirect: the browser now visits ${r.location})\n`, 'muted');
+        return request('GET', r.location, null, hops + 1);
+      }
+      const body = /html/.test(r.ctype) ? r.body : `<pre style="white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:12px">${esc(r.body)}</pre>`;
+      frame.srcdoc = BRIDGE + body.replace(/<link[^>]+href="\/static\/([^"]+)"[^>]*>/g, (tag, file) => {
+        const css = lab.files['static/' + file];
+        return css != null ? `<style>/* /static/${file} */\n${css}</style>` : tag;
+      });
+    }
+
+    el.querySelector('[data-start]').addEventListener('click', start);
+    form.addEventListener('submit', e => { e.preventDefault(); request(method.value, addr.value || '/'); });
+    window.addEventListener('message', e => {
+      const d = e.data; if (!d || !d.flasklab || e.source !== frame.contentWindow) return;
+      request(d.method, d.url || addr.value, d.data);
+    });
+    open('app.py');
+  }
+
+  window.FlaskLab = { render, mount, ensureFlask };
+})();
