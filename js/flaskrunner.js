@@ -80,13 +80,40 @@ def _lab_request(method, path, data):
             'body': r.get_data(as_text=True), 'ctype': r.content_type or '', 'location': r.headers.get('Location') or '', 'error': ''}
 `;
 
+  // wheels/flask.json and wheels/flask-sqlalchemy.json hold the source files of the pure-Python
+  // packages (built by tools/bundle_wheels.py). Where they can be fetched, the lab copies them into
+  // site-packages, so it works on hosts that block PyPI. Where they cannot (for example when the
+  // site is opened from file://), Flask is installed from PyPI with micropip instead.
+  const bundles = {};
+  function fetchBundle(name) {
+    if (!(name in bundles)) {
+      bundles[name] = fetch('wheels/' + name + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    }
+    return bundles[name];
+  }
+  async function installBundle(py, name) {
+    const b = await fetchBundle(name);
+    if (!b) return false;
+    const site = py.runPython('import site; site.getsitepackages()[0]');
+    for (const [path, text] of Object.entries(b.files)) {
+      const full = site + '/' + path;
+      py.FS.mkdirTree(full.slice(0, full.lastIndexOf('/')));
+      py.FS.writeFile(full, text);
+    }
+    py.runPython('import importlib; importlib.invalidate_caches()');
+    return true;
+  }
+
   async function ensureFlask(onStatus) {
     const py = await window.PyRunner.load(onStatus);
     if (!flaskReady) {
       flaskReady = (async () => {
         onStatus && onStatus('Installing Flask into the in-browser Python (first time only)…');
-        await py.loadPackage('micropip');
-        await py.runPythonAsync(`import micropip\nawait micropip.install('${FLASK_PIN}')`);
+        await py.loadPackage(['markupsafe'], { messageCallback: () => {} });
+        if (!(await installBundle(py, 'flask'))) {
+          await py.loadPackage('micropip');
+          await py.runPythonAsync(`import micropip\nawait micropip.install('${FLASK_PIN}')`);
+        }
         py.runPython(LAB_PY);
         return py;
       })().catch(e => { flaskReady = null; throw e; });
@@ -181,7 +208,13 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
         await py.loadPackagesFromImports(allSrc, { messageCallback: () => {} }).catch(() => {});
         if (/\bflask_sqlalchemy\b/.test(allSrc) && !sqlaReady) {
           status.textContent = 'Installing Flask-SQLAlchemy (first time only)…';
-          sqlaReady = py.runPythonAsync("import micropip\nawait micropip.install('flask-sqlalchemy')").catch(e => { sqlaReady = null; throw e; });
+          sqlaReady = (async () => {
+            await py.loadPackage(['sqlalchemy'], { messageCallback: () => {} });
+            if (!(await installBundle(py, 'flask-sqlalchemy'))) {
+              await py.loadPackage('micropip');
+              await py.runPythonAsync("import micropip\nawait micropip.install('flask-sqlalchemy')");
+            }
+          })().catch(e => { sqlaReady = null; throw e; });
         }
         if (sqlaReady) await sqlaReady;
         status.textContent = 'Starting your app…';
