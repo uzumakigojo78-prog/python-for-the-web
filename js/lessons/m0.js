@@ -199,7 +199,7 @@ window.LESSONS['m0-2'] = {
     'describe what happens between typing a web address and seeing the page',
     'explain the words [[browser]], [[server]], [[request]], [[response]], and [[URL]]',
     'read a simple HTTP request and response and say what each part means',
-    'recognize common [[status code|status codes]] such as 200 and 404'
+    'recognize common [[status codes|status code]] such as 200 and 404'
   ],
   analogy: {
     icon: '🍽️',
