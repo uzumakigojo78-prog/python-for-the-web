@@ -56,13 +56,9 @@ The last line is a normal [[statement]] you can run in the Python shell. Try typ
 | \`IndexError\` | A [[list]] or string was asked for a position it does not have. | \`names[5]\` on a two-item list |
 | \`KeyError\` | A [[dictionary]] was asked for a [[key]] it does not contain. | \`scores["Bo"]\` when only "Ana" is stored |
 
-**NameError** is the one you will see first. It usually means a spelling mismatch, or text that should have been in quotes. Writing \`print(Hello)\` asks Python to look up a [[variable]] named \`Hello\`; writing \`print("Hello")\` prints a [[string]].
+**NameError** usually means a spelling mismatch or missing quotes: \`print(Hello)\` looks up a [[variable]], while \`print("Hello")\` prints a [[string]]. **TypeError** means two [[values|value]] do not fit together, as in \`"10" + 5\`; the fix is a [[type conversion]] such as \`int("10") + 5\`.
 
-**TypeError** means two [[values|value]] do not fit together. \`"10" + 5\` fails because text and an [[integer]] cannot be added. The fix is a [[type conversion]], such as \`int("10") + 5\`.
-
-**ValueError** means the type was accepted but the value was not. \`int("12")\` works, while \`int("twelve")\` raises a ValueError. Reading [[input]] from a user is the most common place to meet it, because input always arrives as text.
-
-**ZeroDivisionError** appears when the bottom of a division is zero. **IndexError** means you reached past the end of a list. **KeyError** means the key you looked up is missing from a dictionary.`
+**ValueError** means the type was accepted but the value was not, as when [[input]] text like \`"twelve"\` is passed to \`int()\`. **ZeroDivisionError** appears when the bottom of a division is zero, **IndexError** when a list position does not exist, and **KeyError** when a dictionary key is missing.`
     },
     {
       h: 'try, except, else, finally',
@@ -87,7 +83,7 @@ The four parts have four different jobs:
 - **\`finally\`** always runs, whether an exception happened or not. Use it for cleanup or for a goodbye message that must appear no matter what.
 
 :::why Why put risky code inside try instead of checking first?
-You could check \`if text.isdigit():\` before calling \`int(text)\`, and sometimes that is wise. But many failures cannot be predicted ahead of time: a file might be missing, a network connection might drop, or your own function might raise an exception on purpose. The \`try\` statement catches what actually happened instead of guessing.
+You could check \`if text.isdigit():\` before calling \`int(text)\`, and sometimes that is wise. But many failures cannot be predicted ahead of time: a file might be missing, or your own function might raise an exception on purpose. The \`try\` statement catches what actually happened.
 :::
 
 You can attach more than one \`except\` block to the same \`try\`, and Python checks them from top to bottom:
@@ -103,12 +99,12 @@ except ValueError as err:
     },
     {
       h: 'Catch the specific problem',
-      md: `You may see people write a bare \`except:\` with no exception name. Avoid that habit. A bare \`except\` catches **every** exception, including ones you never expected, such as a typo inside your own code. When that happens, the real problem is hidden and the program limps along with the wrong behavior.
+      md: `You may see people write a bare \`except:\` with no exception name. Avoid that habit. A bare \`except\` catches **every** exception, including ones you never expected, such as a typo inside your own code. The real problem is hidden, and the program limps along with the wrong behavior.
 
-Name the exception you expect: \`except ValueError:\` or \`except (ValueError, ZeroDivisionError):\`. If a different exception happens, the program stops and shows you the full traceback, which is exactly what you want for an unexpected bug.
+Name the exception you expect: \`except ValueError:\` or \`except (ValueError, ZeroDivisionError):\`. If a different exception happens, the program stops and shows the full traceback, which is exactly what you want for an unexpected bug.
 
 :::warn Do not hide every error
-\`except Exception:\` and bare \`except:\` are like putting tape over the smoke alarm. Name the specific exception you know how to handle, and let the unexpected ones tell you their story.
+A bare \`except:\` is like putting tape over the smoke alarm. Name the specific exception you know how to handle, and let the unexpected ones tell you their story.
 :::`
     },
     {
