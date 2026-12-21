@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><base href='/'></head><body><pre id="res"></pre>
+<script>
+window.LESSONS={};const B='/';
+window.__db=async py=>{await py.loadPackage(['sqlalchemy'],{messageCallback:()=>{}});const b=await(await fetch('/wheels/flask-sqlalchemy.json')).json();const site=py.runPython('import site; site.getsitepackages()[0]');for(const [q,t] of Object.entries(b.files)){const f=site+'/'+q;py.FS.mkdirTree(f.slice(0,f.lastIndexOf('/')));py.FS.writeFile(f,t)}py.runPython('import importlib; importlib.invalidate_caches()')};const ids=location.hash.slice(1).split(',');
+const load=s=>new Promise((r,j)=>{const e=document.createElement('script');e.src=B+s;e.onload=r;e.onerror=()=>j(new Error('load '+s));document.head.append(e)});
+(async()=>{const bad=[];let n=0,apps=0;try{
+ for(const f of ['js/highlight.js','js/pyrunner.js','js/flaskrunner.js',...ids.map(i=>'js/lessons/'+i+'.js')])await load(f);
+ const py=await FlaskLab.ensureFlask(()=>{});
+ const list=[];const walk=(o,p)=>{if(!o||typeof o!=='object')return;if(o.flask&&typeof o.src==='string'){list.push([p,o]);return}for(const k in o)walk(o[k],p+'.'+k)};
+ for(const i of ids)walk(LESSONS[i],i);
+ for(const [p,o] of list){apps++;let err='';py.setStdout({batched:()=>{}});py.setStderr({batched:t=>err+=t+'\n'});
+  if(/flask_sqlalchemy/.test(o.src+Object.values(o.files||{}).join())&&!window.dbok){await window.__db(py);window.dbok=1}
+  try{await py.loadPackagesFromImports(o.src+'\n'+Object.entries(o.files||{}).filter(([k])=>k.endsWith('.py')).map(x=>x[1]).join('\n'),{messageCallback:()=>{},errorCallback:()=>{}})}catch(e){}
+  if(/werkzeug\.security/.test(o.src+Object.values(o.files||{}).join())&&!window.hok){await py.loadPackage(['hashlib'],{messageCallback:()=>{}});py.runPython('import importlib, hashlib; importlib.reload(hashlib); None');window.hok=1}
+  const st=py.globals.get('_lab_start')(o.src,py.toPy(o.files||{}));
+  if(st!=='ok'){bad.push(p+' START '+st+' '+err.trim().split('\n').pop());continue}
+  for(const q of o.requests||[]){n++;const body=q.json!==undefined?q.json:q.data;const r=py.globals.get('_lab_request')(q.method||'GET',q.path,py.toPy(q.data||{}),q.json!==undefined?JSON.stringify(q.json):q.body,py.toPy(Object.assign(q.json!==undefined||q.body!==undefined?{'Content-Type':q.type||'application/json'}:{},q.headers||{}))).toJs({dict_converter:Object.fromEntries});const x=q.expect||{};const m=[];
+   if(x.status&&x.status!==r.code)m.push('status '+r.code+' want '+x.status+' '+(r.error||'').trim().split('\n').pop());
+   if(x.location&&x.location!==r.location)m.push('loc '+r.location);
+   if(x.json!==undefined){let g;try{g=JSON.parse(r.body)}catch(e){g='notjson'}const k=v=>JSON.stringify(v,(a,b)=>b&&typeof b==='object'&&!Array.isArray(b)?Object.fromEntries(Object.entries(b).sort()):b);if(k(g)!==k(x.json))m.push('json '+r.body.slice(0,120))}
+   const plain=r.body;for(const c of [].concat(x.contains||[]))if(!plain.includes(c)&&!plain.replace(/&#34;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').includes(c))m.push('missing '+c);
+   if(m.length)bad.push(p+' '+q.method+' '+q.path+' '+m.join('; '))}}
+ document.getElementById('res').textContent='DONE apps='+apps+' requests='+n+' bad='+bad.length+'\n'+bad.join('\n');
+}catch(e){document.getElementById('res').textContent='DONE FAIL '+(e.stack||e)}})();
+</script></body></html>

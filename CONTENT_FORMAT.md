@@ -158,6 +158,22 @@ code: {
   `python app.py`) go in a `terminal` block in a section, with every flag explained.
 - The checker runs Flask code with the project venv `.venv` (Flask 3.1, Flask-SQLAlchemy, pytest).
 
+### Steps, APIs and passwords (Module 6 onwards)
+
+- **Steps.** `sections[].code` may be a Flask code object. The page shows `app.py` with its hover notes, then a fold-out
+  "Run this step here" lab with **all** its files. The checker runs its `requests` too. Every step is a COMPLETE, working
+  app: full `src` and full `files`. Put the interesting `notes` on the lines that are new in that step.
+  The lab shows the other files as tabs, but the lesson text must also show new or changed templates in full, as
+  fenced ```` ```html ```` blocks in the section's `md`, with the file name above each block.
+- **Every press of Run app starts fresh:** files are rewritten and the SQLite database is empty again. On the learner's own
+  computer the database stays.
+- **JSON requests:** `{ method: 'POST', path: '/api/tasks', json: { title: 'Milk' }, expect: { status: 201, json: { id: 1, title: 'Milk' } } }`.
+  `expect.json` compares the whole parsed answer. `body: '{"title": '` sends raw text (for broken JSON), `headers: {...}` adds headers.
+- When a request uses `json` or PUT / PATCH / DELETE, the practice browser offers those methods and a JSON body box.
+- **`fetch()` works in lab pages** for the learner's own app (`fetch('/api/tasks')`), and each call appears in the server log. Other
+  websites cannot be reached. `<script src="{{ url_for('static', filename='app.js') }}" defer></script>` works too.
+- **Passwords:** `from werkzeug.security import generate_password_hash, check_password_hash` works in the lab.
+
 ## SQL playground and databases (Module 5 onwards)
 
 A code object with `lang: 'sql'` and `run: true` becomes a **SQL playground**: the learner edits the SQL and clicks Run; it runs in a real SQLite database in the browser. Every Run starts from an empty database, then runs `setup` (hidden from the learner), then the learner's SQL.
@@ -203,6 +219,10 @@ prompt and is not copied); all other lines are output. Use `powershell` / `bash`
 In notes for terminal code, explain every command **and every flag**.
 
 ## Testing
+
+`node tools/browser/labtests.js m6-1` runs every Flask example of a lesson inside the real in-browser Python (Pyodide, in
+headless Edge) and compares each `expect`. It lists examples that fail to start: for a common mistake that is supposed to
+fail at start-up, that is correct. Run it as well as `python tools/check.py m6-1`: the browser has older package versions.
 
 `python tools/check.py` extracts all Python from the lesson files and runs it with real Python.
 It checks `output` exactly, runs exercise solutions and projects, and checks each mistake raises the

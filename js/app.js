@@ -599,7 +599,7 @@
 
     S('analogy', 'Picture it', L.analogy && `<div class="analogy"><span class="glyph" aria-hidden="true">${L.analogy.icon || '💡'}</span><div>${md(L.analogy.md || L.analogy)}</div></div>`);
     S('explain', 'The idea in plain English', md(L.explain) + (L.diagram ? diagram(L.diagram) : ''));
-    (L.sections || []).forEach((s, i) => S('more' + i, s.h, (s.md ? md(s.md) : '') + (s.tabs ? tabs(s.tabs, t => md(t.md)) : '') + (s.code ? codeBlock(s.code) : '') + (s.diagram ? diagram(s.diagram) : '')));
+    (L.sections || []).forEach((s, i) => S('more' + i, s.h, (s.md ? md(s.md) : '') + (s.tabs ? tabs(s.tabs, t => md(t.md)) : '') + (s.code ? codeBlock(s.code, { annotated: true }) + (isFlask(s.code) ? `<details class="hint"><summary>Run this step here (all its files are included)</summary>${window.FlaskLab.render(s.code, s.h)}</details>` : '') : '') + (s.diagram ? diagram(s.diagram) : '')));
     if (code) {
       S('code', 'The code', `<p>${isPy ? 'Here is the complete program.' : 'Here is the complete example.'} <strong>Hover over, click, or tab to a line</strong> to see what it does.</p>` + codeSection(L, code));
       S('breakdown', 'Line by line', `<p>What each line does, and why it needs to be there.</p>` + breakdown(code));
@@ -665,7 +665,7 @@
   function pageSoon(meta) {
     setTitle(meta.title);
     main.innerHTML = `<div class="page"><nav class="crumbs"><a href="#/course">Course</a> / Module ${meta.module.n}</nav><h1>${esc(meta.title)}</h1>
-      <aside class="callout note"><span class="c-title">This lesson is coming next</span><p>The course is being built module by module. Modules 0 to 2 are ready now. While you wait, work through them: everything here builds on them.</p></aside>
+      <aside class="callout note"><span class="c-title">This lesson is coming next</span><p>The course is being built module by module. While you wait, work through the lessons that are ready: this one builds on them.</p></aside>
       <p><a class="btn" href="#/course">Back to the course overview</a></p></div>`;
   }
   function pageNotFound() {

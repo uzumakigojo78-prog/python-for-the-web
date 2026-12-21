@@ -5,8 +5,11 @@
 
    Lesson data: a code object with lang 'python' and flask: true.
      files:    { 'templates/index.html': '...', 'static/style.css': '...' }  (extra files, editable)
-     requests: [ { method: 'GET', path: '/' }, { method: 'POST', path: '/add', data: { item: 'milk' } } ]
+     requests: [ { method: 'GET', path: '/' }, { method: 'POST', path: '/add', data: { item: 'milk' } },
+                 { method: 'POST', path: '/api/items', json: { name: 'milk' } } ]
                (the first one is opened automatically; the checker sends all of them)
+     api: true  shows PUT, PATCH, DELETE and a JSON body box in the practice browser
+               (switched on by itself when a request uses json or one of those methods)
 */
 (function () {
   'use strict';
@@ -14,6 +17,7 @@
   const FLASK_PIN = 'flask==3.1.*';
   let flaskReady = null;
   let sqlaReady = null;
+  let hashReady = null;
 
   const LAB_PY = `
 import sys, os, shutil, builtins, traceback, importlib
@@ -69,10 +73,16 @@ def _lab_start(src, files):
     _lab_client = _lab_app.test_client()
     return 'ok'
 
-def _lab_request(method, path, data):
-    data = dict(data) if data else None
+def _lab_request(method, path, data, body=None, headers=None):
+    # data: form fields. body: raw text, sent as it is (JSON unless the headers name another type).
+    kw = {'data': dict(data) if data else None}
+    if body is not None:
+        h = {k.lower(): v for k, v in dict(headers or {}).items()}
+        kw = {'data': body, 'content_type': h.pop('content-type', 'text/plain'), 'headers': h}
+    elif headers:
+        kw['headers'] = dict(headers)
     try:
-        r = _lab_client.open(path, method=method, data=data, follow_redirects=False)
+        r = _lab_client.open(path, method=method, follow_redirects=False, **kw)
     except BaseException as e:
         root = '/home/pyodide/flasklab'
         tb = e.__traceback__
@@ -129,7 +139,12 @@ def _lab_request(method, path, data):
   // instead of leaving the frame, so the learner's own app handles them.
   const BRIDGE = `<script>(function(){function go(m,u,d){parent.postMessage({flasklab:1,method:m,url:u,data:d},'*')}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^(https?:)?\\/\\//.test(h)||/^mailto:/.test(h)){e.preventDefault();return}if(h.charAt(0)==='#')return;e.preventDefault();go('GET',h)});
-document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,m=(f.getAttribute('method')||'GET').toUpperCase(),u=f.getAttribute('action')||'',d={};new FormData(f).forEach(function(v,k){d[k]=String(v)});if(e.submitter&&e.submitter.name)d[e.submitter.name]=e.submitter.value||'';go(m,u,d)});})();<\/script>`;
+document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,m=(f.getAttribute('method')||'GET').toUpperCase(),u=f.getAttribute('action')||'',d={};new FormData(f).forEach(function(v,k){d[k]=String(v)});if(e.submitter&&e.submitter.name)d[e.submitter.name]=e.submitter.value||'';go(m,u,d)});
+var n=0,wait={};
+window.fetch=function(u,o){o=o||{};u=String(u&&u.url||u);if(/^(https?:)?\\/\\//.test(u)&&!/^http:\\/\\/(127\\.0\\.0\\.1|localhost):5000\\//.test(u))return Promise.reject(new TypeError('Failed to fetch (the practice area can only reach your own app)'));
+var h={};new Headers(o.headers||{}).forEach(function(v,k){h[k]=v});var i=++n;return new Promise(function(ok){wait[i]=ok;parent.postMessage({flasklab:1,fetchId:i,method:(o.method||'GET').toUpperCase(),url:u,headers:h,body:o.body==null?null:String(o.body)},'*')})};
+addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d.fetchId||!wait[d.fetchId])return;var ok=wait[d.fetchId];delete wait[d.fetchId];ok(new Response(d.code===204||d.code===304?null:d.body,{status:d.code,statusText:d.reason,headers:d.headers}))});
+})();<\/script>`;
 
   const LABS = {};
   let n = 0;
@@ -140,19 +155,24 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
     LABS[id] = { code, files: { ...files }, original: { ...files }, current: 'app.py', history: [] };
     const first = (code.requests && code.requests[0]) || { method: 'GET', path: '/' };
     const names = Object.keys(files);
+    const all = code.requests || [];
+    const api = !!code.api || all.some(r => r.json !== undefined || !['GET', 'POST'].includes(r.method || 'GET'));
+    const methods = api ? ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] : ['GET', 'POST'];
+    const sample = first.json !== undefined ? first : all.find(r => r.json !== undefined);
     return `<div class="runner flasklab" id="${id}">
       <div class="runner-head"><span>${esc(title || 'Run your Flask app')}</span><small>Real Flask, running in your browser. Edit, press Run app, then visit pages below.</small></div>
       ${names.length > 1 ? `<div class="lab-files" role="tablist" aria-label="Project files">${names.map((f, i) => `<button type="button" role="tab" data-file="${esc(f)}" aria-selected="${i === 0}">${esc(f)}</button>`).join('')}</div>` : ''}
       <div class="editor-wrap"><pre aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor for app.py. Press Escape, then Tab, to leave the editor."></textarea></div>
-      <div class="runner-bar"><button class="btn small" type="button" data-start>Run app</button><button class="btn small secondary" type="button" data-reset>Reset all files</button><span class="runner-status" aria-live="polite">Press Run app to start your app.</span></div>
+      <div class="runner-bar"><button class="btn small" type="button" data-start>Run app</button><button class="btn small secondary" type="button" data-copyfile>Copy this file</button><button class="btn small secondary" type="button" data-reset>Reset all files</button><span class="runner-status" aria-live="polite">Press Run app to start your app.</span></div>
       <div class="lab-browser" aria-label="Practice browser">
         <form class="lab-address" data-go>
           <label class="sr-only" for="${id}-m">HTTP method</label>
-          <select id="${id}-m"><option${first.method !== 'POST' ? ' selected' : ''}>GET</option><option${first.method === 'POST' ? ' selected' : ''}>POST</option></select>
+          <select id="${id}-m">${methods.map(m => `<option${(first.method || 'GET') === m ? ' selected' : ''}>${m}</option>`).join('')}</select>
           <span class="lab-host" aria-hidden="true">http://127.0.0.1:5000</span>
           <label class="sr-only" for="${id}-u">Path to visit</label>
           <input id="${id}-u" value="${esc(first.path || '/')}" autocomplete="off" spellcheck="false">
           <button class="btn small" type="submit" disabled>Go</button>
+          ${api ? `<div class="lab-json"${(first.method || 'GET') === 'GET' ? ' hidden' : ''}><label for="${id}-j">JSON body to send (leave empty to send nothing)</label><textarea id="${id}-j" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(sample ? JSON.stringify(sample.json) : '')}</textarea></div>` : ''}
         </form>
         <iframe class="lab-frame" title="Page returned by your Flask app" sandbox="allow-scripts allow-forms"></iframe>
         <details class="lab-raw"><summary>Show the raw HTTP response</summary><pre class="lab-raw-text"></pre></details>
@@ -167,7 +187,7 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
     const ta = el.querySelector('textarea'), hl = el.querySelector('.editor-wrap pre code');
     const status = el.querySelector('.runner-status'), log = el.querySelector('.lab-log');
     const frame = el.querySelector('.lab-frame'), raw = el.querySelector('.lab-raw-text');
-    const form = el.querySelector('.lab-address'), method = form.querySelector('select'), addr = form.querySelector('input'), go = form.querySelector('button');
+    const form = el.querySelector('.lab-address'), method = form.querySelector('select'), addr = form.querySelector('input'), go = form.querySelector('button'), jsonBox = form.querySelector('.lab-json'), jsonText = form.querySelector('.lab-json textarea');
     let running = false, py = null;
     const langOf = f => f.endsWith('.py') ? 'python' : f.endsWith('.css') ? 'css' : f.endsWith('.js') ? 'javascript' : 'html';
 
@@ -201,6 +221,13 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
       escPressed = false;
     });
     el.querySelectorAll('.lab-files button').forEach(b => b.addEventListener('click', () => open(b.dataset.file)));
+    if (jsonBox) method.addEventListener('change', () => { jsonBox.hidden = method.value === 'GET'; });
+    el.querySelector('[data-copyfile]').addEventListener('click', async e => {
+      const b = e.currentTarget; let ok = true;
+      try { await navigator.clipboard.writeText(ta.value); } catch (err) { ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch (err2) { ok = false; } }
+      b.textContent = ok ? 'Copied ' + lab.current : 'Select the text and press Ctrl+C';
+      setTimeout(() => { b.textContent = 'Copy this file'; }, 1800);
+    });
     el.querySelector('[data-reset]').addEventListener('click', () => { lab.files = { ...lab.original }; open(lab.current); });
 
     async function start() {
@@ -221,6 +248,13 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
           })().catch(e => { sqlaReady = null; throw e; });
         }
         if (sqlaReady) await sqlaReady;
+        // Password hashing needs the full hashlib, which Pyodide ships as a separate package.
+        if (/\bwerkzeug\.security\b/.test(allSrc) && !hashReady) {
+          hashReady = py.loadPackage(['hashlib'], { messageCallback: () => {} })
+            .then(() => py.runPython('import importlib, hashlib; importlib.reload(hashlib); None'))
+            .catch(e => { hashReady = null; throw e; });
+        }
+        if (hashReady) await hashReady;
         status.textContent = 'Starting your app…';
         const out = [];
         py.setStdout({ batched: t => out.push([t + '\n', '']) });
@@ -233,29 +267,41 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
         running = true; go.disabled = false;
         write(' * Running on http://127.0.0.1:5000 (inside your browser)\n', 'muted');
         status.textContent = 'Your app is running.';
-        await request(method.value, addr.value || '/');
+        await send();
       } catch (e) {
         status.textContent = ''; write(String(e.message || e) + '\n', 'err');
       } finally { btn.disabled = false; }
     }
 
-    async function request(m, url, data, hops = 0) {
+    // What the Go button sends: the chosen method and address, plus the JSON box when there is one.
+    function send() {
+      const text = jsonBox && method.value !== 'GET' ? jsonText.value.trim() : '';
+      return request(method.value, addr.value || '/', null, 0, text ? { body: text, headers: { 'Content-Type': 'application/json' } } : null);
+    }
+
+    // extra: { body, headers } for JSON and fetch(); reply: called with the response instead of showing the page.
+    async function request(m, url, data, hops = 0, extra = null, reply = null) {
       if (!running) return;
       const u = new URL(url || '/', 'http://127.0.0.1:5000' + (addr.value.startsWith('/') ? addr.value : '/'));
       // A GET form sends its fields in the address (the query string), like a real browser does.
       if (m === 'GET' && data && Object.keys(data).length) { u.search = new URLSearchParams(data).toString(); data = null; }
       const path = u.pathname + u.search;
-      method.value = m; addr.value = path;
+      if (!reply) { method.value = m; addr.value = path; if (jsonBox) jsonBox.hidden = m === 'GET'; }
       const out = [];
       py.setStdout({ batched: t => out.push([t + '\n', '']) });
       py.setStderr({ batched: t => out.push([t + '\n', 'err']) });
-      const fn = py.globals.get('_lab_request'); const pd = py.toPy(data || {});
-      let r; try { r = fn(m, path, pd).toJs({ dict_converter: Object.fromEntries }); } finally { pd.destroy(); fn.destroy(); }
+      const fn = py.globals.get('_lab_request'); const pd = py.toPy(data || {}), ph = py.toPy((extra && extra.headers) || {});
+      const text = extra && extra.body != null ? extra.body : undefined;
+      let r; try { r = fn(m, path, pd, text, ph).toJs({ dict_converter: Object.fromEntries }); } finally { pd.destroy(); ph.destroy(); fn.destroy(); }
       out.forEach(([t, c]) => write(t, c));
-      write(`${m} ${path}${data && Object.keys(data).length ? '  form: ' + JSON.stringify(data) : ''}  →  ${r.status}\n`, r.code >= 400 ? 'err' : '');
+      write(`${m} ${path}${data && Object.keys(data).length ? '  form: ' + JSON.stringify(data) : ''}${text !== undefined ? '  body: ' + text : ''}  →  ${r.status}\n`, r.code >= 400 ? 'err' : '');
       raw.textContent = `HTTP/1.1 ${r.status}\n${r.headers.map(h => h.join(': ')).join('\n')}\n\n${r.error || r.body}`;
+      if (r.error) write(r.error, 'err');
+      if (reply) {
+        if (r.code >= 300 && r.code < 400 && r.location && hops < 5) return request('GET', r.location, null, hops + 1, null, reply);
+        return reply(r);
+      }
       if (r.error) {
-        write(r.error, 'err');
         frame.srcdoc = `<body style="font-family:system-ui;padding:12px"><h1 style="font-size:20px">500 Internal Server Error</h1><p>Your Python code raised an error while handling <code>${esc(path)}</code>. The traceback is in the server log below: read it from the bottom up.</p></body>`;
         return;
       }
@@ -264,16 +310,33 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
         return request('GET', r.location, null, hops + 1);
       }
       const body = /html/.test(r.ctype) ? r.body : `<pre style="white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:12px">${esc(r.body)}</pre>`;
-      frame.srcdoc = BRIDGE + body.replace(/<link[^>]+href="\/static\/([^"]+)"[^>]*>/g, (tag, file) => {
+      let page = BRIDGE + body.replace(/<link[^>]+href="\/static\/([^"]+)"[^>]*>/g, (tag, file) => {
         const css = lab.files['static/' + file];
         return css != null ? `<style>/* /static/${file} */\n${css}</style>` : tag;
       });
+      // Static JavaScript files are placed inside the page. A script with "defer" runs after the
+      // page has been read, so it goes to the end of the page.
+      let late = '';
+      page = page.replace(/<script\b([^>]*)\bsrc="\/static\/([^"]+)"([^>]*)>\s*<\/script>/g, (tag, a, file, b) => {
+        const js = lab.files['static/' + file];
+        if (js == null) return tag;
+        const inline = `<script>/* /static/${file} */\n${js.replace(/<\/script/gi, '<\\/script')}<\/script>`;
+        if (/\bdefer\b/.test(a + b)) { late += inline; return ''; }
+        return inline;
+      });
+      if (late) page = /<\/body>/i.test(page) ? page.replace(/<\/body>/i, () => late + '</body>') : page + late;
+      frame.srcdoc = page;
     }
 
     el.querySelector('[data-start]').addEventListener('click', start);
-    form.addEventListener('submit', e => { e.preventDefault(); request(method.value, addr.value || '/'); });
+    form.addEventListener('submit', e => { e.preventDefault(); send(); });
     window.addEventListener('message', e => {
       const d = e.data; if (!d || !d.flasklab || e.source !== frame.contentWindow) return;
+      if (d.fetchId) {
+        const answer = r => { if (e.source) e.source.postMessage({ fetchId: d.fetchId, code: r.code, reason: r.status.replace(/^\d+ /, ''), headers: r.headers.filter(h => !/^set-cookie$/i.test(h[0])), body: r.body }, '*'); };
+        request(d.method, d.url, null, 0, { body: d.body, headers: d.headers }, answer);
+        return;
+      }
       request(d.method, d.url || addr.value, d.data);
     });
     open('app.py');

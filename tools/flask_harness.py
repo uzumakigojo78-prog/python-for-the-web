@@ -50,7 +50,10 @@ def main():
             m, path = req.get("method", "GET"), req.get("path", "/")
             entry = {"method": m, "path": path, "expect": req.get("expect") or {}}
             try:
-                r = client.open(path, method=m, data=req.get("data"), follow_redirects=bool(req.get("follow")))
+                kw = {"json": req["json"]} if "json" in req else {"data": req.get("data")}
+                if "body" in req:  # raw text, for example broken JSON
+                    kw = {"data": req["body"], "content_type": req.get("type", "application/json")}
+                r = client.open(path, method=m, follow_redirects=bool(req.get("follow")), headers=req.get("headers"), **kw)
                 entry.update(status=r.status, code=r.status_code, body=r.get_data(as_text=True),
                              location=r.headers.get("Location") or "", error="")
             except BaseException as e:

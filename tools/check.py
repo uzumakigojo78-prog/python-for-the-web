@@ -267,6 +267,13 @@ def main(argv):
                 for needle in ([exp["contains"]] if isinstance(exp.get("contains"), str) else exp.get("contains") or []):
                     if needle not in x["body"]:
                         P(f"{tag}: response does not contain {needle!r}\n      body starts: {x['body'][:200]!r}")
+                if "json" in exp:
+                    try:
+                        got_json = json.loads(x["body"])
+                    except ValueError:
+                        got_json = f"(not JSON) {x['body'][:200]}"
+                    if got_json != exp["json"]:
+                        P(f"{tag}: expected JSON {exp['json']!r}, got {got_json!r}")
                 if exp.get("location") and exp["location"] not in x.get("location", ""):
                     P(f"{tag}: expected redirect to {exp['location']!r}, got {x.get('location')!r}")
             if not code.get("requests"):
@@ -310,6 +317,10 @@ def main(argv):
                     traces[lid] = {"steps": r["steps"]}
                     if len(r["steps"]) > 250:
                         W(f"trace has {len(r['steps'])} steps; consider a shorter example")
+        for si, s in enumerate(L.get("sections") or []):
+            sc = s.get("code") or {}
+            if sc.get("flask") or sc.get("run") or sc.get("test"):
+                check_run(f"section{si + 1}", sc, sc.get("output"))
         for mi, m in enumerate(L.get("mistakes") or []):
             mc, err = m.get("code") or {}, (m.get("error") or "").strip()
             if mc.get("lang") in ("python", "sql") and EXC_LINE.match(err.split("\n")[-1].strip()):
