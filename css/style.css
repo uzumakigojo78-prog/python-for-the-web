@@ -10,7 +10,7 @@
   --paper-3: #e6ebf2;
   --ink: #1b2430;
   --ink-2: #445166;
-  --ink-3: #6b778a;
+  --ink-3: #5f6b7e;
   --rule: #d5dce6;
   --blue: #1f3a5f;
   --blue-2: #2f5d93;
@@ -35,7 +35,7 @@
   --s-kw: #8a2c9b;
   --s-str: #1d6b3a;
   --s-num: #a14b00;
-  --s-com: #6b778a;
+  --s-com: #5f6b7e;
   --s-fn: #1f4fb0;
   --s-bi: #0b6b7a;
   --s-tag: #a3262f;
@@ -355,7 +355,7 @@ main { flex: 1; min-width: 0; padding: 40px clamp(18px, 5vw, 64px) 80px; outline
 .code.no-nums .ln { width: 1em; padding: 0; visibility: hidden; }
 .code.term-style { background: var(--term-bg); border-color: var(--term-bg); }
 .code.term-style pre { color: var(--term-ink); }
-.code.term-style .ln { color: #6f7f94; }
+.code.term-style .ln { color: #8494aa; }
 .code.term-style .t-prompt { color: #7fd6a6; user-select: none; }
 .code.term-style .t-out { color: #a9b6c7; }
 .code.term-style .tok-fn { color: #8db8ff; }
@@ -607,3 +607,9 @@ dl.glossary dt:target { background: var(--marker-soft); }
 .lab-raw summary { cursor: pointer; color: var(--link); font-weight: 700; padding: 4px 0; }
 .lab-raw-text { margin: 4px 0 8px; font: 0.8rem/1.5 var(--font-code); white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; }
 .lab-log { border-top: 1px solid var(--rule); max-height: 220px; }
+
+/* Touch screens: iPhones zoom the page when a text box has text smaller than 16px. */
+@media (pointer: coarse) {
+  .search input, .editor-wrap pre, .editor-wrap textarea, .runner-stdin textarea, .lab-json textarea,
+  .flasklab input, .flasklab select, .sqllab input, .sqllab textarea { font-size: 16px; }
+}
