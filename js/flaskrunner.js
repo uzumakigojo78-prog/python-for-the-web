@@ -238,6 +238,8 @@ document.addEventListener('submit',function(e){e.preventDefault();var f=e.target
     async function request(m, url, data, hops = 0) {
       if (!running) return;
       const u = new URL(url || '/', 'http://127.0.0.1:5000' + (addr.value.startsWith('/') ? addr.value : '/'));
+      // A GET form sends its fields in the address (the query string), like a real browser does.
+      if (m === 'GET' && data && Object.keys(data).length) { u.search = new URLSearchParams(data).toString(); data = null; }
       const path = u.pathname + u.search;
       method.value = m; addr.value = path;
       const out = [];
