@@ -87,7 +87,7 @@ If you see **Python 3.12** or newer, you may still need two extra pieces that De
 
 ### Ubuntu, Debian, Mint, or Pop!_OS (uses \`apt\`)
 
-Run these two commands one after the other. When asked for your password, type it (nothing appears on screen—not even stars—for privacy) and press **Enter**:
+Run these two commands one after the other. When asked for your password, type it (on many systems nothing appears while you type, for privacy; newer Ubuntu versions show stars) and press **Enter**:
 
 \`\`\`terminal
 $ sudo apt update
@@ -453,7 +453,7 @@ On **macOS & Linux**: \`python3 --version\` and \`which python3\`. Knowing both 
       answer: 0,
       options: [
         ['Type exit() and press Enter', 'Yes! exit() closes Python\'s interactive prompt and brings back your terminal prompt.'],
-        ['Type python --version at >>>', 'No. >>> expects Python code, so typing terminal commands there causes a SyntaxError.'],
+        ['Type python --version at >>>', 'No. >>> expects Python code, so typing a terminal command there causes an error (here a NameError).'],
         ['Uninstall and reinstall Python', 'No need! Your install is working—you are inside interactive Python.']
       ]
     },
@@ -561,7 +561,7 @@ Python is ready.`,
     },
     {
       title: 'Forgetting to save before running',
-      md: 'You edited `hello.py`, saw a dot on the editor tab, and immediately ran `python hello.py` in the terminal. Python reads the file from your disk—not unsaved text in memory—so it runs an empty file and prints nothing.',
+      md: 'You edited `hello.py`, saw a dot on the editor tab, and immediately ran `python hello.py` in the terminal. Python reads the file from your disk—not unsaved text in memory—so it runs the last saved version. If you never saved the file, that version is empty and nothing is printed; if you saved earlier, you see the old output.',
       code: { lang: 'text', src: `Tab shows:  hello.py ●   (unsaved dot!)` },
       error: `(no error message — terminal prints nothing at all)`,
       fix: `Always press **Ctrl+S** (Windows/Linux) or **Cmd+S** (macOS) before running, until the dot on the tab disappears. (You can also turn on **File -> Auto Save** in VS Code.)`
@@ -728,7 +728,7 @@ $ ls -Force
 
 Mode                 LastWriteTime         Length Name
 ----                 -------------         ------ ----
--a----        12/20/2026   2:10 PM             48 hello.py
+-a----        12/20/2026   2:10 PM             33 hello.py
 
 $ python hello.py
 Hello from the terminal!
@@ -746,9 +746,9 @@ C:\\Users\\sam\\projects`,
         9: ['PowerShell reports which folder it created the new folder in.', 'Unlike macOS and Linux, PowerShell\'s mkdir prints a short report of what it made.'],
         13: ['The new hello-app folder. The d in the Mode column means "directory" (folder).', 'Confirms the folder now exists. mkdir did not move you into it.'],
         15: ['Runs cd (Change Directory) with the relative path projects\\hello-app.', 'Moves your working directory inside the new hello-app folder.'],
-        16: ['Runs ls (list files) with the -Force flag.', 'In PowerShell, ls lists folder contents and -Force also shows hidden files and folders (such as .venv later).'],
+        16: ['Runs ls (list files) with the -Force flag.', 'In PowerShell, ls lists folder contents and -Force also shows hidden files and folders. (On Windows, a name starting with a dot, like .venv, is not hidden, so plain ls shows it too.)'],
         18: ['The heading tells you which folder is being listed.', 'Here it confirms you are now inside hello-app.'],
-        22: ['hello.py, the file you saved into hello-app from VS Code (Lesson 3). 48 is its size in bytes.', 'Confirms hello.py is in your current working directory, so Python will find it.'],
+        22: ['hello.py, a new file saved into hello-app from VS Code after the mkdir step. It holds one line: print("Hello from the terminal!"). 33 is its size in bytes.', 'Confirms hello.py is in your current working directory, so Python will find it.'],
         24: ['Runs the python interpreter with hello.py as its argument.', 'Executes the Python script inside the current folder.'],
         25: ['Output printed by hello.py.', 'Proves Python found hello.py and ran it cleanly.'],
         26: ['Runs cd with the .. argument (parent directory).', 'Walks one folder back up from hello-app to projects.'],
@@ -769,7 +769,7 @@ $ ls -la
 total 8
 drwxr-xr-x  3 sam  staff   96 Dec 20 14:10 .
 drwxr-xr-x  3 sam  staff   96 Dec 20 14:10 ..
--rw-r--r--  1 sam  staff   48 Dec 20 14:10 hello.py
+-rw-r--r--  1 sam  staff   33 Dec 20 14:10 hello.py
 $ python3 hello.py
 Hello from the terminal!
 $ cd ..
@@ -786,7 +786,7 @@ $ pwd
         8: ['Summary block count printed by ls -l.', 'Part of the standard Unix long-listing header.'],
         9: ['The "." entry represents the current folder itself.', 'Always shown by ls -a.'],
         10: ['The ".." entry represents the parent folder one level up.', 'Also always shown by ls -a; matches what cd .. uses.'],
-        11: ['Shows hello.py with its permissions, owner, size in bytes, date, and filename.', 'Confirms hello.py is in your working directory.'],
+        11: ['Shows hello.py (a new one-line file saved into hello-app from VS Code after the mkdir step) with its permissions, owner, size in bytes, date, and filename.', 'Confirms hello.py is in your working directory.'],
         12: ['Runs python3 with hello.py as its argument.', 'Executes the script from top to bottom.'],
         13: ['Output printed by hello.py.', 'Confirms Python found and ran your script.'],
         14: ['Runs cd with .. (the parent directory shortcut).', 'Moves your working directory up one level out of hello-app.'],
@@ -805,7 +805,7 @@ $ pwd
 3. **\`mkdir projects\\hello-app\`** (Windows) or **\`mkdir -p projects/hello-app\`** (macOS/Linux) creates two nested folders inside your home directory. Note that **\`mkdir\` does NOT move you into the new folder**—you are still standing in your home directory!
 4. **\`cd projects\\hello-app\`** (or \`cd projects/hello-app\`) walks down two levels. Your working directory is now \`C:\\Users\\sam\\projects\\hello-app\` (Windows) or \`/Users/sam/projects/hello-app\` (macOS).
 5. **\`pwd\`** (macOS/Linux) confirms you arrived inside \`hello-app\`. On Windows, the \`Directory:\` heading printed by the next command tells you the same thing.
-6. **\`ls -Force\`** (Windows) or **\`ls -la\`** (macOS/Linux) peeks inside \`hello-app\` and lists \`hello.py\` (along with hidden dot-entries on macOS/Linux). This example assumes you saved \`hello.py\` there from VS Code; in a brand-new folder the list would be empty. Your working directory is still \`hello-app\`.
+6. **\`ls -Force\`** (Windows) or **\`ls -la\`** (macOS/Linux) peeks inside \`hello-app\` and lists \`hello.py\` (along with hidden dot-entries on macOS/Linux). To follow along, first open the new \`hello-app\` folder in VS Code and save a file named \`hello.py\` there containing \`print("Hello from the terminal!")\`. Without it, the folder is empty and the next command fails. Your working directory is still \`hello-app\`.
 7. **\`python hello.py\`** (or \`python3 hello.py\`) looks inside your current folder (\`hello-app\`), finds \`hello.py\`, runs it, and prints \`Hello from the terminal!\`.
 8. **\`cd ..\`** steps up one level to the [[parent directory]]. Your working directory is now \`C:\\Users\\sam\\projects\` (Windows) or \`/Users/sam/projects\` (macOS).
 9. **\`pwd\`** confirms you are now standing in \`projects\`. Notice that if you tried \`python hello.py\` here, it would fail because \`hello.py\` lives inside \`hello-app\`, one room down!`,
@@ -940,7 +940,7 @@ To create a virtual environment inside your current project folder, you run:
 
 Let's read every piece of that command:
 - **\`python\`** (or \`python3\`): runs your installed Python interpreter.
-- **\`-m\`**: a [[flag]] meaning **"run a built-in module as a command."** Think of \`-m\` as telling Python: "Do not look for a \`.py\` file in my folder; reach into your own [[standard library]] toolbox and run the tool named \`venv\`."
+- **\`-m\`**: a [[flag]] meaning **"run a module (a ready-made Python tool) as a command."** Python finds the tool by its name, so you do not need to know where its file is. (Never name your own file \`venv.py\` or \`pip.py\`: Python looks in your current folder first and would run your file instead.)
 - **\`venv\`**: Python's built-in tool for making virtual environments.
 - **\`.venv\`**: the name of the new folder it creates right inside your project. Starting the name with a dot (\`.\`) is a widely followed convention—it marks the folder as project support machinery rather than code you wrote, and VS Code automatically detects a folder named \`.venv\`.
 
@@ -1074,7 +1074,7 @@ $`,
       md: 'Ubuntu and Debian leave the `venv` support module in a separate OS package.',
       code: { lang: 'terminal', src: `$ python3 -m venv .venv` },
       error: `The virtual environment was not created successfully because ensurepip is not available. On Debian/Ubuntu systems, you need to install the python3-venv package.`,
-      fix: `Run \`sudo apt update\` and \`sudo apt install -y python3-venv\`, remove the incomplete \`.venv\` folder (\`rm -rf .venv\`), and run \`python3 -m venv .venv\` again.`
+      fix: `Run \`sudo apt update\` and \`sudo apt install -y python3-venv\`, delete the incomplete \`.venv\` folder with \`rm -rf .venv\` (\`-r\` deletes the folder and everything in it, \`-f\` skips the confirmation questions. **There is no undo and no trash can, so check that you typed exactly \`.venv\`**), and run \`python3 -m venv .venv\` again.`
     }
   ],
   exercise: {
@@ -1471,7 +1471,7 @@ pip 25.0 from C:\\Users\\sam\\projects\\todo-app\\.venv\\Lib\\site-packages\\pip
       title: 'ModuleNotFoundError because venv is not activated',
       md: 'You installed Flask yesterday inside `.venv`. Today you opened a fresh terminal, forgot to activate `.venv`, and ran your app.',
       code: { lang: 'terminal', src: `$ python app.py` },
-      error: `Traceback (most recent call last):\n  File "app.py", line 1, in <module>\n    from flask import Flask\nModuleNotFoundError: No module named 'flask'`,
+      error: `Traceback (most recent call last):\n  File "C:\\Users\\sam\\projects\\todo-app\\app.py", line 1, in <module>\n    from flask import Flask\nModuleNotFoundError: No module named 'flask'`,
       fix: `Look at your terminal prompt—\`(.venv)\` is missing! Activate your virtual environment (\`.venv\\Scripts\\Activate.ps1\` on PowerShell, \`source .venv/bin/activate\` on macOS/Linux) so \`(.venv)\` returns, then run \`python app.py\` again.`
     },
     {

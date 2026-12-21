@@ -212,7 +212,7 @@ print(rectangle_area(5))`
       error: `Traceback (most recent call last):
   File "main.py", line 4, in <module>
     print(rectangle_area(5))
-          ^^^^^^^^^^^^^^^^^
+          ~~~~~~~~~~~~~~^^^
 TypeError: rectangle_area() missing 1 required positional argument: 'height'`,
       fix: `Either pass both arguments (\`rectangle_area(5, 4)\`) or give \`height\` a [[default parameter]] like \`height=1\`.`,
       fixed: {

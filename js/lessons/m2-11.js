@@ -68,7 +68,7 @@ Now \`rnd\` is another name for the \`random\` module. Programmers use aliases f
 
 The \`random\` module makes choices for you. \`random.randint(1, 6)\` returns a whole number from 1 to 6, like rolling a die. \`random.choice(colors)\` returns one item picked from a [[list]].
 
-If you run such a program twice, you usually get different results, because Python starts the random generator from a seed taken from your computer's clock. The [[seed|seed]] is the starting point of the sequence. If you set it yourself with \`random.seed(7)\`, the generator produces the **same** sequence every time the program runs.
+If you run such a program twice, you usually get different results, because Python starts the random generator from an unpredictable seed supplied by your operating system. The [[seed|seed]] is the starting point of the sequence. If you set it yourself with \`random.seed(7)\`, the generator produces the **same** sequence every time the program runs.
 
 The numbers still look random, but they are repeatable. That is exactly what you want when testing a program: everyone who runs the code with \`random.seed(7)\` sees the same "random" result.
 
@@ -140,8 +140,8 @@ from math import sqrt, pi
 
 - \`import math\` loads the whole module. You reach tools with a dot: \`math.sqrt(25)\`.
 - \`import random as rnd\` loads the whole module and gives it the nickname \`rnd\`. You write \`rnd.randint(1, 6)\`.
-- \`from datetime import date\` loads only the \`date\` tool from \`datetime\`. You write \`date(2026, 12, 20)\`.
-- \`from math import sqrt, pi\` loads two tools and puts both names on your workbench: \`sqrt(25)\` and \`pi\`.`
+- \`from datetime import date\` gives you only the name \`date\` from \`datetime\`. You write \`date(2026, 12, 20)\`.
+- \`from math import sqrt, pi\` puts two names on your workbench: \`sqrt(25)\` and \`pi\`.`
     },
     {
       h: 'The main guard, step by step',
@@ -274,7 +274,7 @@ print(random.randint(1, 6))` },
     print(random.randint(1, 6))
           ^^^^^^^^^^^^^^
 AttributeError: 'int' object has no attribute 'randint'`,
-      fix: `Choose a different name for the variable, such as \`chosen = 5\`. Save module names like \`random\`, \`math\`, and \`date\` for the modules themselves.`,
+      fix: `Choose a different name for the variable, such as \`chosen = 5\`. Save module names like \`random\`, \`math\`, and \`datetime\` for the modules themselves.`,
       fixed: { lang: 'python', src: `import random
 chosen = 5
 print(random.randint(1, 6))` }

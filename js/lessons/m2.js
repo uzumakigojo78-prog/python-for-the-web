@@ -609,7 +609,7 @@ print(f"In centimetres that is {height * 100} cm.")`,
       4: ['Multiplies the age by 12 to get months.', 'Now that `age` is an int, `*` means real multiplication.'],
       5: ['Prints a greeting with the name and the months.', 'f-strings can show both strings and numbers without any conversion.'],
       6: ['Asks for the height and converts the answer to a float, in one line.', 'Python runs `input()` first (inside), then `float()` on its answer. Heights have decimals, so `float()` rather than `int()`.'],
-      7: ['Prints the height converted to centimetres.', 'You can put a calculation inside the braces of an f-string. A float times 100 is still a float, so it prints with `.0`.']
+      7: ['Prints the height converted to centimetres.', 'You can put a calculation inside the braces of an f-string. A float times 100 is still a float, so 1.75 prints as `175.0`. (Some heights, such as 1.1, show a long decimal; lesson 2.4 explains why.)']
     },
     stdin: ['Ada', '36', '1.75'],
     run: true,
@@ -655,7 +655,6 @@ print("Total:", tickets * 3, "dollars")`, stdin: ['5'] }
       error: `Traceback (most recent call last):
   File "main.py", line 1, in <module>
     cups = int(input("Cups of flour? "))
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ValueError: invalid literal for int() with base 10: '3.5'`,
       fix: '"Invalid literal for int()" means "this text does not look like a whole number". Use `float()` when decimals are allowed. The message even shows you the exact text that failed (`\'3.5\'`).',
       fixed: { lang: 'python', src: `cups = float(input("Cups of flour? "))

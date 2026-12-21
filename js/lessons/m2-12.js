@@ -113,7 +113,7 @@ Notice the difference between a parameter and an attribute. In \`def __init__(se
 | What is it? | The blueprint or cookie cutter | One real thing made from the blueprint |
 | How many exist? | One definition in your code | As many as you create, each with its own attributes |
 | How do you use it? | Name it in \`class Dog:\` | Create it with \`rex = Dog("Rex", 3)\` |
-| Does it hold data? | No, only the rules for the data | Yes, such as \`rex.name\` and \`rex.age\` |
+| Does it hold data? | Usually not: in this lesson it holds only the rules for the data | Yes, such as \`rex.name\` and \`rex.age\` |
 
 When you write \`rex = Dog("Rex", 3)\`, Python creates a fresh object, passes it in as \`self\`, binds \`name\` to \`"Rex"\` and \`age\` to \`3\`, saves them as attributes, and hands the finished object back to \`rex\`.`,
     },
@@ -292,7 +292,7 @@ print(rex.age)` }
 5. The main part opens Ana's account with 50, deposits 25, then tries to withdraw 100 inside \`try\`/\`except\`. The overdraft is refused, \`finally\` prints the account again, and the balance is still 75.00.
 
 :::tip An object protects its own data
-Because every deposit and withdrawal goes through a method, the class decides what is allowed: the balance never drops below zero.
+Because every deposit and withdrawal goes through a method, the class decides what is allowed: no withdrawal can take out more than the balance. (Two gaps are left for you to close: a negative opening balance, and a negative withdrawal, which would secretly add money.)
 :::`,
     code: {
       lang: 'python',

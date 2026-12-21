@@ -33,14 +33,14 @@ A **runtime error**, called an [[exception]] in Python, happens while the progra
 A [[traceback]] looks scary because it has several lines. It is easier than it looks. Read it **from the bottom up**:
 
 1. **The last line is the headline.** It names the kind of error and gives a short message. For example, \`ZeroDivisionError: division by zero\` tells you Python tried to divide by zero.
-2. **The line above the headline shows the code that failed**, with little \`^\` marks pointing at the exact piece that caused trouble.
+2. **The line above the headline shows the code that failed**, often with little \`^\` or \`~\` marks pointing at the exact piece that caused trouble.
 3. **The \`File "..."\` lines show where to look**: the file name and line number. If your program called a [[function]] that called another function, you see each stop along the way, with the oldest call at the top and the newest at the bottom.
 
 :::tip Start with the last line
 When a traceback appears, cover everything except the bottom line first. That line tells you what happened. Then look up one line at a time to see where it happened.
 :::
 
-The last line is a normal [[statement]] you can run in the Python shell. Try typing \`"10" + 5\` or \`int("twelve")\` to see the message appear without any file at all.`,
+You can also cause an error on purpose in Python's interactive prompt (the \`>>>\` from lesson 1.2). Type \`"10" + 5\` or \`int("twelve")\` there to see the message appear without any file at all.`,
   diagram: 'traceback',
   sections: [
     {
@@ -197,7 +197,7 @@ print(int(age) + 5)` }
     },
     {
       title: 'Catching the wrong exception',
-      md: 'You wrapped risky code in `try`, but the `except` line names a different exception from the one Python actually raised. Python only catches an exact match, so the error escapes.',
+      md: 'You wrapped risky code in `try`, but the `except` line names a different exception from the one Python actually raised. A `ValueError` is not a kind of `TypeError`, so this `except` does not match and the error escapes.',
       code: { lang: 'python', src: `try:
     age = int("twelve")
 except TypeError as err:

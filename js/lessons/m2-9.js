@@ -156,7 +156,7 @@ print(text)`
       error: `Traceback (most recent call last):
   File "main.py", line 1, in <module>
     with open("missing_notes.txt", "r", encoding="utf-8") as file:
-         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 FileNotFoundError: [Errno 2] No such file or directory: 'missing_notes.txt'`,
       fix: `Double-check the spelling of the filename, or create the file with \`"w"\` or \`"a"\` before opening it in \`"r"\` mode.`,
       fixed: {
@@ -180,7 +180,7 @@ print(text.strip())`
       error: `Traceback (most recent call last):
   File "main.py", line 1, in <module>
     with open("demo.txt", "read", encoding="utf-8") as file:
-         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ValueError: invalid mode: 'read'`,
       fix: `Pass \`"r"\` to read, \`"w"\` to write (overwriting), or \`"a"\` to append—and make sure the file exists before reading.`,
       fixed: {

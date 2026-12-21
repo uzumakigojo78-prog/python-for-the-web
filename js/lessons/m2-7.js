@@ -46,9 +46,9 @@ You can copy part of a list using a **[[slice]]** with a colon inside the bracke
 
 \`\`\`python
 fruits = ["apple", "banana", "cherry", "date"]
-print(fruits[1:3])   # ["banana", "cherry"]
-print(fruits[:2])    # ["apple", "banana"] (from the start up to index 2)
-print(fruits[2:])    # ["cherry", "date"]  (from index 2 to the end)
+print(fruits[1:3])   # ['banana', 'cherry']
+print(fruits[:2])    # ['apple', 'banana'] (from the start up to index 2)
+print(fruits[2:])    # ['cherry', 'date']  (from index 2 to the end)
 \`\`\`
 
 Slicing never crashes if an index goes past the end, and it leaves the original list untouched.`,
@@ -138,7 +138,7 @@ Use \`prices[key]\` when the key *must* exist (you want Python to tell you loudl
 
 \`\`\`python
 badges = {"Ada", "Sam", "Ada"}
-print(badges)                 # {"Ada", "Sam"} — duplicate removed
+print(badges)                 # {'Ada', 'Sam'} in any order: duplicate removed
 badges.add("Lin")             # add an item
 badges.discard("Sam")         # remove if present (no error if missing)
 print("Ada" in badges)        # True — very fast lookup
@@ -159,7 +159,7 @@ Sets shine when you want to remove duplicates from a list (\`unique = set(names)
 |---|---|---|---|---|---|
 | **List** | \`["a", "b"]\` | Yes (by index) | Yes | Yes | Ordered items you add, remove, or reorder |
 | **Tuple** | \`(10, 20)\` | Yes (by index) | No (immutable) | Yes | Fixed records like coordinates or RGB colors |
-| **Dictionary** | \`{"a": 1}\` | Yes (by key) | Yes | Keys: No | Looking up values by a meaningful label |
+| **Dictionary** | \`{"a": 1}\` | Yes (in the order you added them) | Yes | Keys: No | Looking up values by a meaningful label |
 | **Set** | \`{"a", "b"}\` | No | Yes | No | Unique items and fast \`in\` membership checks |`
     }
   ],
@@ -283,7 +283,7 @@ Before writing code, list what the app should do for the person using it:
 1. Show a prompt asking for a command: \`add\`, \`show\`, \`done\`, or \`quit\`.
 2. **\`add\`**: ask for a task name and append it to the list.
 3. **\`show\`**: display every task with a human-friendly number starting at \`1\` (or say the list is empty).
-4. **\`done\`**: ask for the task number, check that it is valid, and remove that task from the list.
+4. **\`done\`**: ask for the task number, check that it is in the list's range, and remove that task. (Typing a word instead of a number still crashes the program; lesson 2.10 shows how to handle that.)
 5. **\`quit\`**: print a goodbye message and stop the loop.
 
 ### How it works
