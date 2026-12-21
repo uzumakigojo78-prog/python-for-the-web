@@ -312,7 +312,7 @@ def main(argv):
                         W(f"trace has {len(r['steps'])} steps; consider a shorter example")
         for mi, m in enumerate(L.get("mistakes") or []):
             mc, err = m.get("code") or {}, (m.get("error") or "").strip()
-            if mc.get("lang") == "python" and EXC_LINE.match(err.split("\n")[-1].strip()):
+            if mc.get("lang") in ("python", "sql") and EXC_LINE.match(err.split("\n")[-1].strip()):
                 check_run(f"mistake{mi + 1}", m["code"], expect_error=m["error"])
             if m.get("fixed"):
                 check_run(f"mistake{mi + 1}-fixed", m["fixed"])
