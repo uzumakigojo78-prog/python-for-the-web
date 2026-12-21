@@ -342,7 +342,7 @@ Open \`http://127.0.0.1:5000\` in your browser. Stop the server with **Ctrl+C**.
 3. In the terminal, you see a log line for each page load, such as \`"GET / HTTP/1.1" 200 -\`.
 
 :::note Port 5000 is taken?
-If the server says the address is already in use, another program uses port 5000. Start the app with \`flask --app app run --debug --port 5001\` and open \`http://127.0.0.1:5001\` instead. **\`--port\`** chooses the number.
+If the server says the address is already in use, another program uses port 5000. Start the app with \`flask --app app run --debug --port 5001\` and open \`http://127.0.0.1:5001\` instead. **\`--port\`** chooses the number. On Windows there may be no message at all: if you see an old app instead of this one, an old copy is still running in another terminal window. Stop it with **Ctrl+C**.
 :::`,
       code: {
         lang: 'python',

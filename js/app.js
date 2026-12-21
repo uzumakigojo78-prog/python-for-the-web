@@ -126,8 +126,13 @@
         html += `<${tag}${ordered && start > 1 ? ` start="${start}"` : ''}>${items.map(t => `<li>${inline(t.text)}${t.sub.length ? `<ul>${t.sub.map(s => `<li>${inline(s)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</${tag}>`;
         continue;
       }
+      if (/^>\s?/.test(line)) {
+        const q = []; while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, ''));
+        html += `<blockquote>${md(q.join('\n'))}</blockquote>`;
+        continue;
+      }
       const buf = [];
-      while (i < lines.length && lines[i].trim() && !/^(```|:::|#{3,4}\s|\s*\||\s*[-*]\s+|\s*\d+\.\s+)/.test(lines[i])) buf.push(lines[i++]);
+      while (i < lines.length && lines[i].trim() && !/^(```|:::|>\s|#{3,4}\s|\s*\||\s*[-*]\s+|\s*\d+\.\s+)/.test(lines[i])) buf.push(lines[i++]);
       if (!buf.length) { buf.push(lines[i++]); }
       html += `<p>${inline(buf.join(' '))}</p>`;
     }

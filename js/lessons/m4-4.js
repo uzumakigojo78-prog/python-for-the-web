@@ -321,7 +321,7 @@ The same file is in the practice lab below, one tab per file, so you can change 
 
 The first value is still the **endpoint**, the name of a view function, and each blank in the route is filled with a keyword argument. In lesson 4.5 you will use the same tool to link stylesheets and images.
 
-Inside an HTML attribute, mix quote types: double quotes around the attribute (\`href="..."\`) and single quotes around the endpoint inside (\`'index'\`). Otherwise the quotes would collide.`
+Inside an HTML attribute, mix quote types: double quotes around the attribute (\`href="..."\`) and single quotes around the endpoint inside (\`'index'\`). Jinja would accept the same quotes in both places, because it works out the \`{{ }}\` part before the browser sees the page. Mixed quotes are easier for you and your code editor to read.`
     }
   ],
   code: {

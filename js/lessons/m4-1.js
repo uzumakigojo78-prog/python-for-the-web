@@ -221,7 +221,7 @@ def home():
 6. **Flask builds the response.** It wraps the string in a response with status \`200 OK\` and \`Content-Type: text/html\`.
 7. **The browser draws the page.** It receives the HTML and shows a big heading.
 
-Seven lines of Python, and you have written the server side of the conversation from Module 3.`,
+Five lines of Python, and you have written the server side of the conversation from Module 3.`,
   output: `The practice browser shows a large heading:
 
 Hello from Flask!

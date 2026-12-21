@@ -188,7 +188,7 @@ addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d
     const status = el.querySelector('.runner-status'), log = el.querySelector('.lab-log');
     const frame = el.querySelector('.lab-frame'), raw = el.querySelector('.lab-raw-text');
     const form = el.querySelector('.lab-address'), method = form.querySelector('select'), addr = form.querySelector('input'), go = form.querySelector('button'), jsonBox = form.querySelector('.lab-json'), jsonText = form.querySelector('.lab-json textarea');
-    let running = false, py = null;
+    let running = false, py = null, methodPicked = false;
     const langOf = f => f.endsWith('.py') ? 'python' : f.endsWith('.css') ? 'css' : f.endsWith('.js') ? 'javascript' : 'html';
 
     const sync = () => {
@@ -221,6 +221,9 @@ addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d
       escPressed = false;
     });
     el.querySelectorAll('.lab-files button').forEach(b => b.addEventListener('click', () => open(b.dataset.file)));
+    // Typing an address means GET, like in a real browser, unless the learner picked a method by hand.
+    method.addEventListener('change', () => { methodPicked = true; });
+    addr.addEventListener('input', () => { if (!methodPicked) { method.value = 'GET'; if (jsonBox) jsonBox.hidden = true; } });
     if (jsonBox) method.addEventListener('change', () => { jsonBox.hidden = method.value === 'GET'; });
     el.querySelector('[data-copyfile]').addEventListener('click', async e => {
       const b = e.currentTarget; let ok = true;
@@ -228,11 +231,11 @@ addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d
       b.textContent = ok ? 'Copied ' + lab.current : 'Select the text and press Ctrl+C';
       setTimeout(() => { b.textContent = 'Copy this file'; }, 1800);
     });
-    el.querySelector('[data-reset]').addEventListener('click', () => { lab.files = { ...lab.original }; open(lab.current); });
+    el.querySelector('[data-reset]').addEventListener('click', () => { lab.files = { ...lab.original }; open(lab.current); status.textContent = 'All files are back to the original. Press Run app to start again.'; });
 
     async function start() {
       const btn = el.querySelector('[data-start]'); btn.disabled = true; go.disabled = true; running = false;
-      log.innerHTML = ''; frame.srcdoc = ''; raw.textContent = '';
+      log.innerHTML = ''; if (frame.srcdoc) frame.srcdoc = ''; raw.textContent = '';
       try {
         py = await ensureFlask(m => (status.textContent = m));
         const allSrc = Object.entries(lab.files).filter(([f]) => f.endsWith('.py')).map(([, t]) => t).join('\n');
@@ -289,7 +292,7 @@ addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d
       // A GET form sends its fields in the address (the query string), like a real browser does.
       if (m === 'GET' && data && Object.keys(data).length) { u.search = new URLSearchParams(data).toString(); data = null; }
       const path = u.pathname + u.search;
-      if (!reply) { method.value = m; addr.value = path; if (jsonBox) jsonBox.hidden = m === 'GET'; }
+      if (!reply) { methodPicked = false; method.value = m; addr.value = path; if (jsonBox) jsonBox.hidden = m === 'GET'; }
       const out = [];
       py.setStdout({ batched: t => out.push([t + '\n', '']) });
       py.setStderr({ batched: t => out.push([t + '\n', 'err']) });
@@ -310,12 +313,18 @@ addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d
       }
       if (r.code >= 300 && r.code < 400 && r.location && hops < 5) {
         write(`  (redirect: the browser now visits ${r.location})\n`, 'muted');
-        return request('GET', r.location, null, hops + 1);
+        const same = r.code === 307 || r.code === 308;   // these two keep the method and the data
+        return request(same ? m : 'GET', r.location, same ? data : null, hops + 1, same ? extra : null);
       }
       const body = /html/.test(r.ctype) ? r.body : `<pre style="white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:12px">${esc(r.body)}</pre>`;
-      let page = BRIDGE + body.replace(/<link[^>]+href="\/static\/([^"]+)"[^>]*>/g, (tag, file) => {
+      let page = BRIDGE + body.replace(/<link[^>]+href=(["'])\/static\/([^"']+)\1[^>]*>/g, (tag, q, file) => {
         const css = lab.files['static/' + file];
         return css != null ? `<style>/* /static/${file} */\n${css}</style>` : tag;
+      });
+      // SVG pictures from static/ are placed inside the page too.
+      page = page.replace(/(<img\b[^>]*?\bsrc=")\/static\/([^"]+\.svg)"/g, (tag, start, file) => {
+        const svg = lab.files['static/' + file];
+        return svg == null ? tag : start + 'data:image/svg+xml,' + encodeURIComponent(svg) + '"';
       });
       // Static JavaScript files are placed inside the page. A script with "defer" runs after the
       // page has been read, so it goes to the end of the page.

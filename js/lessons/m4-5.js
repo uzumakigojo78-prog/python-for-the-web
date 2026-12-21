@@ -188,11 +188,7 @@ The \`width\` and \`height\` attributes reserve space, so the page does not jump
 
 ### An image written as text: SVG
 
-Most images (photos, \`.png\`, \`.jpg\`) are binary files you cannot edit in a text editor. **SVG** is different: it is a picture described in **text**, a bit like HTML. You can open \`logo.svg\` in your code editor, change a number, and see the shape change. That makes it perfect for a logo or an icon, and perfect for this course, because you can type it into the practice editor like any other file.
-
-:::note What the practice browser does with images
-The practice browser applies your \`static/style.css\` to the page, so you can watch your CSS change the design. It cannot always load images from \`static/\` the way a real browser does. If the logo shows up as a small broken-image box with its alt text, that is the practice area talking, not your code. Type \`/static/logo.svg\` into its address bar to see that Flask serves the file, and run the app on your own computer (below) to see the logo in a real browser.
-:::`
+Most images (photos, \`.png\`, \`.jpg\`) are binary files you cannot edit in a text editor. **SVG** is different: it is a picture described in **text**, a bit like HTML. You can open \`logo.svg\` in your code editor, change a number, and see the shape change. That makes it perfect for a logo or an icon, and perfect for this course, because you can type it into the practice editor like any other file.`
     },
     {
       h: 'The 404 for a missing file',
@@ -371,7 +367,7 @@ li {
 8. At the \`<img>\` tag the browser sends **a third request**: \`GET /static/logo.svg\`, answered the same way with the type \`image/svg+xml\`.
 9. With the HTML, the CSS, and the logo all in hand, the browser draws the finished page.
 10. The checker (and you, in the address bar) can also ask for \`/static/missing.css\`. No such file exists, so Flask answers \`404 Not Found\`.`,
-  output: `Practice browser: a page with a cream background and a brown heading "Tiny Bakery" (with the loaf logo beside it when images load), a thick brown line under the header, and a list under "Fresh today":
+  output: `Practice browser: a page with a cream background and a brown heading "Tiny Bakery" (with the loaf logo beside it), a thick brown line under the header, and a list under "Fresh today":
 
 Sourdough loaf
 Cinnamon roll
@@ -775,7 +771,7 @@ blockquote footer {
         23: ['Starts the development server with debug mode on.', 'Debug mode restarts after each save. Turn it off for a public site.']
       }
     },
-    output: `Practice browser: a centered white card on a soft blue and lilac background. Inside it: a purple round logo with a quotation mark (when images load), the small purple title QUOTE OF THE DAY, and one of the four quotes with its author in italics underneath.
+    output: `Practice browser: a centered white card on a soft blue and lilac background. Inside it: a purple round logo with a quotation mark, the small purple title QUOTE OF THE DAY, and one of the four quotes with its author in italics underneath.
 
 Server log:
 GET /  →  200 OK`
@@ -904,7 +900,7 @@ h1 {
       ]
     },
     solutionMd: 'Both additions use `url_for("static", filename=...)`, so the browser receives the finished addresses `/static/style.css` and `/static/logo.svg`. The `<link>` belongs in `<head>` because the browser should know about the stylesheet before it draws the page. The `<img>` needs `alt` text so screen readers can describe it, and the page still makes sense when the image cannot load.',
-    output: `Practice browser: a light blue page with a red "Visit Lisbon" heading centered under the logo (the logo shows when images load), followed by the line "Trams, tiles, and custard tarts."`
+    output: `Practice browser: a light blue page with a red "Visit Lisbon" heading centered under the logo, followed by the line "Trams, tiles, and custard tarts."`
   },
   quiz: [
     {

@@ -127,7 +127,7 @@ Press CTRL+C to quit
           8: ['The interactive error page is ready.', 'If your code raises an error while debug mode is on, the browser shows a detailed page instead of a plain "Internal Server Error".'],
           9: ['A code (the PIN) that protects the interactive debugger in the browser.', 'It is worked out from your computer and your app, so it usually stays the same between restarts. You will rarely need it.'],
           10: ['The server log: one line for **every request** it receives. This line says a browser asked for `GET /` and got status `200`.', 'Reading these lines is the quickest way to see what your app is doing. The `-` at the end means "size not recorded".'],
-          11: ['A request for `/zzz` got status `404`.', 'No route matched, so Flask sent "Not Found". This is correct behavior, not a bug.'],
+          11: ['A request for `/zzz` got status `404`.', 'No route matched, so Flask sent "Not Found". This is correct behavior, not a bug. You may also see a `404` for `/favicon.ico`: your browser asks for a small tab icon on its own, and that is harmless.'],
           12: ['You pressed Ctrl+C. The terminal shows `^C`, then the server stops.', 'Ctrl+C means "stop the program that is running in this terminal".'],
           13: ['The prompt comes back, so the server has stopped.', 'To visit your app again you must start it again.']
         }
@@ -352,7 +352,7 @@ def about():
     },
     {
       title: 'Port 5000 is already in use',
-      md: 'Only one program can listen at a port at a time. If an old copy of your app is still running in another terminal window (or another program, such as the macOS AirPlay Receiver, already owns port 5000), the new copy cannot start.',
+      md: 'Only one program can listen at a port at a time. If an old copy of your app is still running in another terminal window (or another program, such as the macOS AirPlay Receiver, already owns port 5000), there is a conflict. On macOS and Linux the new copy then stops with the message below. **Windows behaves differently:** a second Flask copy usually starts with no error at all, and the old copy keeps answering, so your changes never seem to appear.',
       code: {
         lang: 'terminal',
         src: `(.venv) $ flask --app app run --debug`
@@ -360,7 +360,7 @@ def about():
       error: `Address already in use
 Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
 On macOS, try searching for and disabling 'AirPlay Receiver' in System Settings.`,
-      fix: 'Two options. **(1)** Find the terminal where the old copy still runs and press **Ctrl+C** there. **(2)** Start the new copy on a different port with the `--port` flag, then visit `http://127.0.0.1:5001`. (On Windows, the first line of the message reads "Only one usage of each socket address (protocol/network address/port) is normally permitted". It means the same thing.)',
+      fix: 'Two options. **(1)** Find the terminal where the old copy still runs and press **Ctrl+C** there. **(2)** Start the new copy on a different port with the `--port` flag, then visit `http://127.0.0.1:5001`. **On Windows**, if your changes do not show up, look for an old copy in another terminal window and stop it. If a different program owns the port, the message there reads "An attempt was made to access a socket in a way forbidden by its access permissions", and option 2 fixes it.',
       fixed: {
         lang: 'terminal',
         src: `(.venv) $ flask --app app run --debug --port 5001
@@ -601,7 +601,7 @@ if __name__ == "__main__":
         ['The route path is spelled wrong', 'A wrong path gives a 404 page, not a TypeError.'],
         ['The function `home` ended without a `return` statement, so it gave back None', 'Yes. The message says it: "returned None or ended without a return statement".'],
         ['Flask is not installed', 'Then the app would not start at all. You would see a ModuleNotFoundError.'],
-        ['Port 5000 is in use', 'That error appears when the server starts, and reads "Address already in use".']
+        ['Port 5000 is in use', 'A port problem shows up in the terminal when the server starts, not as a `TypeError` when a page is opened.']
       ]
     }
   ],

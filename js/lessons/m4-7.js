@@ -36,7 +36,7 @@ The cause is that the browser's *current page* is the result of a POST. We want 
 
 ### A redirect is a response that says "go there instead"
 
-A [[redirect]] is a response that carries no page. It says: "I handled your request. Now please ask for **this other address**." The browser obeys by sending a **new request**, always a \`GET\`, to that address. In Flask you write:
+A [[redirect]] is a response that carries no page. It says: "I handled your request. Now please ask for **this other address**." The browser obeys by sending a **new request** to that address. For the redirects in this lesson, that request is always a \`GET\`. In Flask you write:
 
 \`\`\`python
 return redirect(url_for("home"))
@@ -768,6 +768,7 @@ def save():
         flask: true,
         file: 'app.py',
         src: `from flask import Flask, redirect, request, url_for
+from markupsafe import escape
 
 app = Flask(__name__)
 
@@ -779,8 +780,10 @@ def home():
     if request.method == "POST":
         NAMES.append(request.form.get("name", "friend"))
         redirect(url_for("home"))
-    items = "".join("<li>" + n + "</li>" for n in NAMES)
-    return "<ul>" + items + '</ul><form method="post"><input name="name"><button>Add</button></form>'`,
+    items = ""
+    for name in NAMES:
+        items += f"<li>{escape(name)}</li>"
+    return f'<ul>{items}</ul><form method="post"><input name="name"><button>Add</button></form>'`,
         requests: [
           { method: 'GET', path: '/', expect: { status: 200, contains: '<form' } },
           { method: 'POST', path: '/', data: { name: 'Ada' }, expect: { status: 200, contains: '<li>Ada</li>' } }
@@ -793,6 +796,7 @@ def home():
         flask: true,
         file: 'app.py',
         src: `from flask import Flask, redirect, request, url_for
+from markupsafe import escape
 
 app = Flask(__name__)
 
@@ -804,8 +808,10 @@ def home():
     if request.method == "POST":
         NAMES.append(request.form.get("name", "friend"))
         return redirect(url_for("home"))
-    items = "".join("<li>" + n + "</li>" for n in NAMES)
-    return "<ul>" + items + '</ul><form method="post"><input name="name"><button>Add</button></form>'`,
+    items = ""
+    for name in NAMES:
+        items += f"<li>{escape(name)}</li>"
+    return f'<ul>{items}</ul><form method="post"><input name="name"><button>Add</button></form>'`,
         requests: [
           { method: 'GET', path: '/', expect: { status: 200, contains: '<form' } },
           { method: 'POST', path: '/', data: { name: 'Ada' }, expect: { status: 302, location: '/' } },
@@ -1187,7 +1193,7 @@ button.danger {
         6: ['Sets the secret key from the environment, with a development placeholder.', 'Flash messages need it. A real site sets `SECRET_KEY` outside the code.'],
         8: ['Starts a dictionary of books. Each key is a book number, each value is a small dictionary.', 'A dictionary gives every book an id that can go in a URL (`/book/2`).'],
         9: ['Book number 1.', 'The inner dictionary holds the title and the page count.'],
-        10: ['Book number 2.', 'Numbers are never reused while the app runs, because new ids come from `max(...)` below.'],
+        10: ['Book number 2.', 'New ids come from `max(...)` below. If you delete the book with the highest number, the next book gets that number again. A database (Module 5) can avoid this.'],
         11: ['Closes the dictionary.', 'End of the data.'],
         14: ['Registers the home page (GET only).', 'It shows the list and the add form.'],
         15: ['Defines the view function `index()`.', 'Its name is the endpoint for `url_for("index")`.'],

@@ -152,7 +152,7 @@ POST /join  →  405 METHOD NOT ALLOWED
 The page says: *"Method Not Allowed. The method is not allowed for the requested URL."* The response also carries an \`Allow\` [[header|header]] that lists what the route *does* accept, for example \`Allow: GET, OPTIONS, HEAD\`. That header is a handy clue: it tells you the route forgot \`"POST"\`.
 
 :::tip Reading a 405
-\`405\` is never a bug in your page's HTML. It always means "the address exists, but not for this method". Compare the form's \`method\` with the route's \`methods\` list. One of them needs to change.
+A \`405\` always means "the address exists, but not for this method". Compare the form's \`method\` with the route's \`methods\` list. One of them needs to change.
 :::`
     },
     {
@@ -244,7 +244,7 @@ The attribute \`role="alert"\` tells screen readers to announce the box when it 
 These are **worth adding**: the visitor gets instant feedback, with no round trip to your server. But they are a convenience, **not a protection**. Anyone can skip them:
 
 - A visitor can open the browser's developer tools (F12) and delete the \`required\` attribute from the page they are looking at.
-- A visitor can switch off JavaScript, or use an old browser that ignores the attributes.
+- A visitor can use an old or unusual browser that ignores the attributes. (Switching off JavaScript does not remove these checks, because they are part of HTML.)
 - A script or command-line tool (such as \`curl\`) can send a \`POST\` request directly to \`/join\` without ever loading your form.
 
 The server cannot tell the difference between "a browser that checked" and "a program that did not". So the rule is:
@@ -574,7 +574,7 @@ GET /join  →  200 OK
 POST /join  form: {"name":"","age":"abc"}  →  200 OK
 POST /join  form: {"name":"Ada","age":"150"}  →  200 OK
 POST /join  form: {"name":"Ada","age":"28"}  →  200 OK
-POST /  form: {"q":"cheese"}  →  405 METHOD NOT ALLOWED`,
+POST /  →  405 METHOD NOT ALLOWED`,
   mistakes: [
     {
       title: 'The route does not list "POST" (405 Method Not Allowed)',
@@ -584,6 +584,7 @@ POST /  form: {"q":"cheese"}  →  405 METHOD NOT ALLOWED`,
         flask: true,
         file: 'app.py',
         src: `from flask import Flask, request
+from markupsafe import escape
 
 app = Flask(__name__)
 
@@ -596,7 +597,8 @@ PAGE = """<form method="post" action="/join">
 @app.route("/join")
 def join():
     if request.method == "POST":
-        return "Welcome, " + request.form.get("name", "") + "!"
+        name = request.form.get("name", "")
+        return f"Welcome, {escape(name)}!"
     return PAGE`,
         requests: [
           { method: 'GET', path: '/join', expect: { status: 200, contains: '<form' } },
@@ -612,6 +614,7 @@ The response header says: Allow: GET, OPTIONS, HEAD)`,
         flask: true,
         file: 'app.py',
         src: `from flask import Flask, request
+from markupsafe import escape
 
 app = Flask(__name__)
 
@@ -624,7 +627,8 @@ PAGE = """<form method="post" action="/join">
 @app.route("/join", methods=["GET", "POST"])
 def join():
     if request.method == "POST":
-        return "Welcome, " + request.form.get("name", "") + "!"
+        name = request.form.get("name", "")
+        return f"Welcome, {escape(name)}!"
     return PAGE`,
         requests: [
           { method: 'GET', path: '/join', expect: { status: 200, contains: '<form' } },
@@ -678,6 +682,7 @@ def join():
         flask: true,
         file: 'app.py',
         src: `from flask import Flask, request
+from markupsafe import escape
 
 app = Flask(__name__)
 
@@ -692,7 +697,7 @@ PAGE = """<form method="post" action="/join">
 def join():
     if request.method == "POST":
         name = request.form["name"]
-        return "Welcome, " + name + "!"
+        return f"Welcome, {escape(name)}!"
     return PAGE`,
         requests: [
           { method: 'GET', path: '/join', expect: { status: 200, contains: '<form' } },
@@ -704,7 +709,7 @@ werkzeug.exceptions.BadRequestKeyError: 400 Bad Request: The browser (or proxy) 
 KeyError: 'name'
 
 Without debug mode (and in the practice area), the server log shows:
-POST /join  form: {}  →  400 BAD REQUEST
+POST /join  →  400 BAD REQUEST
 and the browser shows: "Bad Request. The browser (or proxy) sent a request that this server could not understand."`,
       fix: 'Two fixes, and you should do both. **(1)** Add `name="name"` to the input, because a field with no `name` is never sent. **(2)** Read with `request.form.get("name", "")`, so a missing field gives an empty string you can validate instead of ending the request. The `KeyError: \'name\'` line tells you which key was missing.',
       fixed: {
@@ -712,6 +717,7 @@ and the browser shows: "Bad Request. The browser (or proxy) sent a request that 
         flask: true,
         file: 'app.py',
         src: `from flask import Flask, request
+from markupsafe import escape
 
 app = Flask(__name__)
 
@@ -726,7 +732,7 @@ PAGE = """<form method="post" action="/join">
 def join():
     if request.method == "POST":
         name = request.form.get("name", "")
-        return "Welcome, " + name + "!"
+        return f"Welcome, {escape(name)}!"
     return PAGE`,
         requests: [
           { method: 'GET', path: '/join', expect: { status: 200, contains: 'name="name"' } },
@@ -743,6 +749,7 @@ def join():
         flask: true,
         file: 'app.py',
         src: `from flask import Flask, request
+from markupsafe import escape
 
 app = Flask(__name__)
 
@@ -753,7 +760,7 @@ def join():
         name = request.args.get("name", "")
         if not name:
             return "Please enter your name."
-        return "Welcome, " + name + "!"
+        return f"Welcome, {escape(name)}!"
     return '<form method="post"><input type="text" name="name"><button>Join</button></form>'`,
         requests: [
           { method: 'GET', path: '/join', expect: { status: 200, contains: '<form' } },
@@ -767,6 +774,7 @@ def join():
         flask: true,
         file: 'app.py',
         src: `from flask import Flask, request
+from markupsafe import escape
 
 app = Flask(__name__)
 
@@ -777,7 +785,7 @@ def join():
         name = request.form.get("name", "")
         if not name:
             return "Please enter your name."
-        return "Welcome, " + name + "!"
+        return f"Welcome, {escape(name)}!"
     return '<form method="post"><input type="text" name="name"><button>Join</button></form>'`,
         requests: [
           { method: 'GET', path: '/join', expect: { status: 200, contains: '<form' } },
@@ -885,7 +893,7 @@ def check_feedback(form):
     errors = {}
 
     if len(name) > 40:
-        errors["name"] = "Keep your name under 40 characters."
+        errors["name"] = "Keep your name to 40 characters or fewer."
 
     try:
         rating_number = int(rating)
@@ -897,7 +905,7 @@ def check_feedback(form):
     if len(comment) < 10:
         errors["comment"] = "Please write at least 10 characters."
     elif len(comment) > 200:
-        errors["comment"] = "Please keep it under 200 characters (you wrote " + str(len(comment)) + ")."
+        errors["comment"] = "Please keep it to 200 characters or fewer (you wrote " + str(len(comment)) + ")."
 
     values = {"name": name, "rating": rating, "comment": comment}
     return values, errors
@@ -1110,7 +1118,7 @@ blockquote footer {
     },
     output: `Practice browser:
 / : "Send us feedback" with a name box, a rating box, and a comment box
-After an empty POST: a red message under each broken field ("Choose a rating from 1 to 5." for an empty rating, "Please write at least 10 characters." for an empty comment), and anything typed is still in the boxes
+After an empty POST: a red message under each broken field ("The rating must be a whole number." for an empty rating, "Please write at least 10 characters." for an empty comment), and anything typed is still in the boxes
 After a good POST (name Sam, rating 5, a comment of at least 10 characters): "Thank you, Sam!"
 /wall : the comment in a block, with "5 out of 5, from Sam" under it
 
