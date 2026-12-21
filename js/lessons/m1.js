@@ -1191,6 +1191,7 @@ Even inside an active \`.venv\`, writing **\`python -m pip install flask\`** is 
    Removes a package from \`.venv\`. pip prints which files will be removed and asks \`Proceed (Y/n)?\`. Type \`y\` and press **Enter** (or pass the \`-y\` flag to confirm right away).
 5. **\`pip freeze > requirements.txt\`**
    \`pip freeze\` prints every installed package in \`name==version\` format (for example \`Flask==3.1.0\`). The **\`>\`** symbol is [[redirection]]: instead of printing that list on your screen, the terminal writes it into a file named [[requirements.txt]].
+   (In the PowerShell that comes with Windows, \`>\` saves the file in a format that \`pip\` can read but Git cannot show well. That is no problem now. Lesson [7.3](#/lesson/m7-3) shows a better command for sharing the file.)
 6. **\`pip install -r requirements.txt\`**
    When someone downloads your project from GitHub (or you deploy your app to a server), they create a fresh \`.venv\`, activate it, and run this command. The **\`-r\`** flag means **"read package names from this requirements file"** and installs every listed package at those exact versions.
 
