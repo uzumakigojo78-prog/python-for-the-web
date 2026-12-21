@@ -101,6 +101,11 @@ Object.assign(window.GLOSSARY, {
     def: 'A small tool in a template, written after a pipe |, that changes a value before it is shown. For example {{ name|upper }} shows the name in capital letters.',
     where: 'm4-4'
   },
+  'jinja block': {
+    term: 'Block (template)',
+    def: 'A named slot in a template, written {% block content %}...{% endblock %}. A base template defines the slots, and each child template fills in the ones it wants to change. Anything a child writes outside its blocks is ignored.',
+    where: 'm4-4'
+  },
   'escaping': {
     term: 'Escaping',
     def: 'Changing characters that have a special meaning in HTML (like < and &) into harmless text (&lt; and &amp;) so that user-supplied text is shown as text and never treated as page code. Jinja2 does this automatically in Flask templates.',
