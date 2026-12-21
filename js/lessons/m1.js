@@ -664,7 +664,7 @@ When you use Finder or File Explorer, you double-click doors to walk from room t
 
 The room you are standing in right now is called your [[working directory]]. Every command you type acts inside that room unless you tell it otherwise.`
   },
-  explain: `Every Python web developer uses the [[terminal]] every single day—not because it looks fancy, yet because once you know five short commands, it is faster and clearer than hunting through nested menus.
+  explain: `Every Python web developer uses the [[terminal]] every single day. It may not look fancy, but once you know five short commands, it is faster and clearer than hunting through nested menus.
 
 ### Opening a terminal
 
@@ -897,7 +897,7 @@ $ cd ..`
       answer: 0,
       options: [
         ['Your terminal\'s working directory is a different folder from where hello.py is saved', 'Yes! Run pwd and ls to check where you are standing, then cd into the folder that holds hello.py.'],
-        ['Python is not installed', 'No. Python itself started and printed that error—it only could not find hello.py in the current folder.'],
+        ['Python is not installed', 'No. Python itself started and printed that error—the only problem is that it could not find hello.py in the current folder.'],
         ['Your file needs a capital H', 'On Windows filenames ignore case, though matching exact spelling is always best; the main cause is standing in the wrong folder.']
       ]
     }
