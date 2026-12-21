@@ -81,7 +81,7 @@ def _lab_request(method, path, data):
         text = text.replace(root + '/', '')
         return {'status': '500 INTERNAL SERVER ERROR', 'code': 500, 'headers': [], 'body': '', 'ctype': 'text/html', 'location': '', 'error': text}
     return {'status': r.status, 'code': r.status_code, 'headers': [list(h) for h in r.headers.items()],
-            'body': r.get_data(as_text=True), 'ctype': r.content_type or '', 'location': r.headers.get('Location') or '', 'error': ''}
+            'body': r.get_data(as_text=True), 'ctype': r.content_type or '', 'location': (r.headers.get('Location') or '').removeprefix('http://localhost'), 'error': ''}
 `;
 
   // wheels/flask.json and wheels/flask-sqlalchemy.json hold the source files of the pure-Python
