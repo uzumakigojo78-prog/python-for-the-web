@@ -21,8 +21,12 @@ import sys, os, shutil, builtins, traceback, importlib
 def _lab_start(src, files):
     import flask
     root = '/home/pyodide/flasklab'
+    # Leave the lab folder first: the folder you are in cannot be deleted, so a second run would fail.
+    os.chdir('/')
     if os.path.isdir(root):
         shutil.rmtree(root)
+    # Flask puts the instance folder here in Pyodide, outside the lab folder. Clear it so each run starts fresh.
+    shutil.rmtree('/var/app-instance', ignore_errors=True)
     os.makedirs(root)
     os.chdir(root)
     for name, text in dict(files).items():
