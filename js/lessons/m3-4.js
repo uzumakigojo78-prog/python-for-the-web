@@ -44,7 +44,7 @@ Keep JavaScript in its own file ending in \`.js\`, such as \`app.js\`, sitting b
 </head>
 \`\`\`
 
-Notice the **[[defer]]** [[HTML attribute|html attribute]]. Without \`defer\`, the browser pauses HTML reading the moment it sees \`<script>\` and runs \`app.js\` right away—before the buttons and inputs in \`<body>\` even exist! Adding \`defer\` tells the browser: *"Download \`app.js\` now, wait until the whole HTML document is read and ready, then run the script."*
+Notice the **[[defer]]** [[HTML attribute|html attribute]]. Without \`defer\`, the browser pauses HTML reading the moment it sees \`<script>\` and runs \`app.js\` right away, before the buttons and inputs in \`<body>\` even exist! Adding \`defer\` tells the browser: *"Download \`app.js\` now, wait until the whole HTML document is read and ready, then run the script."*
 
 :::note Later, in Flask
 In Module 4, Flask serves static files from a folder named \`static\`, so your link becomes \`<script src="/static/app.js" defer></script>\`, matching \`/static/style.css\` from Lesson 3.3.
@@ -97,7 +97,7 @@ Arrow functions appear everywhere in event listeners, where you hand a small pie
 
 ### Strict equality (===) and empty values
 
-Always compare values in JavaScript with **[[strict equality]]** (\`===\` and \`!==\`). Double equals (\`==\`) tries to convert types automatically—so \`"5" == 5\` is \`true\`—which leads to confusing surprises. Triple equals checks both type and value, so \`"5" === 5\` is \`false\` and \`5 === 5\` is \`true\`.
+Always compare values in JavaScript with **[[strict equality]]** (\`===\` and \`!==\`). Double equals (\`==\`) tries to convert types automatically, so \`"5" == 5\` is \`true\`, which leads to confusing surprises. Triple equals checks both type and value, so \`"5" === 5\` is \`false\` and \`5 === 5\` is \`true\`.
 
 JavaScript also has two "empty" values: [[null]] (\`null\`, intentionally empty like Python's \`None\`) and [[undefined]] (\`undefined\`, missing such as a variable declared with \`let x;\` before any value is assigned).`
     },
@@ -121,12 +121,12 @@ JavaScript also has two "empty" values: [[null]] (\`null\`, intentionally empty 
 Notice that JavaScript uses **[[indentation]]** only to look tidy for human readers; the curly braces \`{ }\` decide which lines belong inside an \`if\` or a \`function\`. Semicolons \`;\` mark the end of statements (JavaScript inserts them in many places if omitted, yet writing them consistently keeps code clear and safe).
 
 :::tip Errors are clues, not failures
-When JavaScript hits a problem, it stops that task and prints a red message in the [[Console|console]] naming the error type and line number—similar to a Python [[traceback]]. Read the message first!
+When JavaScript hits a problem, it stops that task and prints a red message in the [[Console|console]] naming the error type and line number, similar to a Python [[traceback]]. Read the message first!
 :::`,
     },
     {
       h: 'The DOM: how JavaScript finds and changes HTML',
-      md: `When the browser reads your HTML file, it turns every tag into a live object arranged in a family tree inside memory. That live tree is called the **[[DOM|dom]]** (*Document Object Model*). Changing the DOM immediately updates what the visitor sees on screen—no page reload needed.
+      md: `When the browser reads your HTML file, it turns every tag into a live object arranged in a family tree inside memory. That live tree is called the **[[DOM|dom]]** (*Document Object Model*). Changing the DOM immediately updates what the visitor sees on screen, no page reload needed.
 
 JavaScript reaches into the DOM through the built-in \`document\` object:
 
@@ -199,7 +199,7 @@ Notice that we pass the function itself, not the result of calling it: write \`c
 
 Forms fire a \`'submit'\` event when the visitor clicks a submit button or presses Enter inside an input box. By default, a browser responds to a form submission by sending an HTTP request to the server and **reloading the page**.
 
-When you want JavaScript to handle a form directly on the page—or send the data in the background—accept the \`event\` object as a parameter and call \`event.preventDefault()\`:
+When you want JavaScript to handle a form directly on the page, or send the data in the background, accept the \`event\` object as a parameter and call \`event.preventDefault()\`:
 
 \`\`\`javascript
 const form = document.querySelector('#note-form');
@@ -216,7 +216,7 @@ form.addEventListener('submit', (event) => {
       h: 'Asking a server for data with fetch()',
       md: `Suppose you want a button on your page to load today's specials from your Python server without refreshing the entire browser window. That is what **[[fetch]]** (\`fetch()\`) is for.
 
-\`fetch(url)\` sends an HTTP [[request]] (usually \`GET\` by default) in the background. Because talking across a network takes time, \`fetch()\` does not freeze the browser tab while waiting. Instead, it immediately returns a **[[promise|Promise]]**—a placeholder representing a [[response]] that will arrive soon.
+\`fetch(url)\` sends an HTTP [[request]] (usually \`GET\` by default) in the background. Because talking across a network takes time, \`fetch()\` does not freeze the browser tab while waiting. Instead, it immediately returns a **[[promise|Promise]]**, a placeholder representing a [[response]] that will arrive soon.
 
 Putting **[[async]]** (\`async\`) before a function lets you use the **\`await\`** keyword inside it to pause that function cleanly until the Promise finishes:
 
@@ -232,11 +232,11 @@ Read those four lines as a story:
 
 1. \`async function loadSpecial()\` marks this function as asynchronous, meaning it is allowed to \`await\` work that takes time.
 2. \`await fetch('/api/special')\` sends a \`GET\` request to \`/api/special\` and waits for the HTTP response headers to come back.
-3. \`await response.json()\` reads the response body and parses the [[JSON|json]] text into a JavaScript object—doing the same job \`json.loads()\` does in Python.
+3. \`await response.json()\` reads the response body and parses the [[JSON|json]] text into a JavaScript object, doing the same job \`json.loads()\` does in Python.
 4. \`document.querySelector('#special').textContent = data.dish\` places the received value into the DOM.
 
 :::why Connecting Lesson 3.4, Lesson 3.5, and Module 6
-In [lesson 3.5](#/lesson/m3-5), you will inspect JSON—the text format \`response.json()\` reads. Later, in Module 6's API project, your Flask server will return JSON from routes like \`/api/special\` while JavaScript uses \`fetch()\` to show updates without reloading the page. (The snippet above is for reading only and does not contact a live server here.)
+In [lesson 3.5](#/lesson/m3-5), you will inspect JSON, the text format \`response.json()\` reads. Later, in Module 6's API project, your Flask server will return JSON from routes like \`/api/special\` while JavaScript uses \`fetch()\` to show updates without reloading the page. (The snippet above is for reading only and does not contact a live server here.)
 :::
 
 ### Putting it all together in the live playground
@@ -304,7 +304,7 @@ calcButton.addEventListener('click', calculateTip);`,
       2: ['Finds the `#bill` input element in the DOM and saves it in `billInput`.', 'Looking up the element once at startup avoids repeating `querySelector` on every click.'],
       3: ['Finds the `#tip-percent` input element and saves it in `percentInput`.', 'Gives the script direct access to whatever tip percentage the visitor types.'],
       4: ['Finds the `#calc-btn` button element and saves it in `calcButton`.', 'We need a reference to this button so we can attach a click listener to it.'],
-      5: ['Finds the `#result` paragraph element and saves it in `resultText`.', 'This is where the calculated tip and total—or an error message—will appear.'],
+      5: ['Finds the `#result` paragraph element and saves it in `resultText`.', 'This is where the calculated tip and total, or an error message, will appear.'],
       7: ['Defines a function named `calculateTip` with no parameters.', 'Grouping the calculation inside a function lets `addEventListener` run it each time the button is clicked.'],
       8: ['Reads `billInput.value` (a string) and converts it to a number with `Number()`.', 'Input values are always text; `Number()` prevents string concatenation bugs and lets math work.'],
       9: ['Reads `percentInput.value` and converts it to a number with `Number()`.', 'Turns `"15"` into `15` so `percent / 100` calculates `0.15`.'],
@@ -319,10 +319,10 @@ calcButton.addEventListener('click', calculateTip);`,
       20: ['Formats `tip` and `total` to two decimal places with `.toFixed(2)` inside a template literal and updates `#result`.', 'Displays a clean dollar figure like `Tip: $6.00 | Total: $46.00` right on the page.'],
       21: ['Logs a summary line to the browser Console with `console.log()`.', 'Lets you verify the values in the Console panel while testing or debugging.'],
       22: ['Closes the `calculateTip` function body.', 'Everything inside the braces runs on each click.'],
-      24: ['Attaches `calculateTip` as a `\'click\'` event listener on `calcButton`.', 'Note there are no `()` after `calculateTip`—we hand the function to the button so the browser calls it when clicked.']
+      24: ['Attaches `calculateTip` as a `\'click\'` event listener on `calcButton`.', 'Note there are no `()` after `calculateTip`. We hand the function to the button so the browser calls it when clicked.']
     }
   },
-  walkthrough: `Here is everything the browser does—first when the page loads, and then each time you click **Calculate tip**:
+  walkthrough: `Here is everything the browser does: first when the page loads, and then each time you click **Calculate tip**:
 
 ### At page load
 
@@ -348,7 +348,7 @@ If you clear the Bill box or enter -5 and click again, the paragraph turns red a
   mistakes: [
     {
       title: 'Selecting an element that does not exist (or running before the HTML loads)',
-      md: 'If `document.querySelector()` cannot find a matching element—either because you misspelled the `#id` or because a `<script>` tag in `<head>` ran without `defer` before `<body>` existed—it returns `null`. Calling `.addEventListener()` on `null` crashes immediately.',
+      md: 'If `document.querySelector()` cannot find a matching element, either because you misspelled the `#id` or because a `<script>` tag in `<head>` ran without `defer` before `<body>` existed, it returns `null`. Calling `.addEventListener()` on `null` crashes immediately.',
       code: {
         lang: 'javascript',
         src: `// HTML has <button id="calc-btn">...</button>, NOT #calc-button
@@ -394,7 +394,7 @@ console.log(finalTotal);`
     },
     {
       title: 'Adding input `.value` strings without `Number()`',
-      md: 'Every `.value` read from an `<input>` is a string—even when the input has `type="number"`. Using `+` on `"2"` and `"3"` glues the two strings together instead of adding two numbers.',
+      md: 'Every `.value` read from an `<input>` is a string, even when the input has `type="number"`. Using `+` on `"2"` and `"3"` glues the two strings together instead of adding two numbers.',
       code: {
         lang: 'javascript',
         src: `const a = '2'; // imagine reading inputA.value
@@ -671,6 +671,6 @@ The template literal formats \`"<length> / 80 characters"\` into \`counter.textC
     'Declare variables with `const` (default) or `let` (when reassigned), compare with `===`, format strings with backtick [[template literals|template literal]] (`${...}`), and log clues with `console.log()`.',
     'The **DOM** (`document.querySelector()`, `.textContent`, `.value`, `.classList`) lets JavaScript find HTML elements, update text, read input strings (convert with `Number()`), and toggle CSS classes.',
     '**Events** (`addEventListener(\'click\', ...)`, `\'input\'`, `\'submit\'` with `event.preventDefault()`) let your code wait for user actions and react immediately.',
-    '**`fetch()`** with `async`, `await`, and `response.json()` requests JSON data from a server in the background—connecting directly to Lesson 3.5 (JSON) and Module 6 (Flask APIs).'
+    '**`fetch()`** with `async`, `await`, and `response.json()` requests JSON data from a server in the background, connecting directly to Lesson 3.5 (JSON) and Module 6 (Flask APIs).'
   ]
 };

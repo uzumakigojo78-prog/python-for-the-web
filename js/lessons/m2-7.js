@@ -12,7 +12,7 @@ window.LESSONS['m2-7'] = {
   ],
   analogy: {
     icon: '🛒',
-    md: `Up to now, a [[variable]] has held one [[value]] at a time, like a single sticky note. Real programs deal with groups of things—all the items in a cart, all the prices on a menu, or every guest who checked in. Python gives you four collection types for different jobs:
+    md: `Up to now, a [[variable]] has held one [[value]] at a time, like a single sticky note. Real programs deal with groups of things: all the items in a cart, all the prices on a menu, or every guest who checked in. Python gives you four collection types for different jobs:
 
 - A **[[list]]** is a **numbered shopping list**. Items sit in order from top to bottom. You can cross one off, add a new one at the bottom, or swap item 0 from \`"milk"\` to \`"oat milk"\`.
 - A **[[dictionary]]** is a **wall of labelled drawers**. Instead of remembering "tea is in slot 2", you pull open the drawer labelled \`"tea"\` and find its price inside.
@@ -56,7 +56,7 @@ Slicing never crashes if an index goes past the end, and it leaves the original 
   sections: [
     {
       h: 'Changing lists, counting, and searching',
-      md: `Lists are **[[mutable]]**, which means you can change them after creating them. You can replace one slot by assigning to its index, or use built-in list **[[methods|method]]**—functions attached to a value with a dot (\`.\`):
+      md: `Lists are **[[mutable]]**, which means you can change them after creating them. You can replace one slot by assigning to its index, or use built-in list **[[methods|method]]**, functions attached to a value with a dot (\`.\`):
 
 \`\`\`python
 tasks = ["buy milk", "email Sam"]
@@ -86,9 +86,9 @@ print(coords[0])     # 40.71
 print(coords[-1])    # -74.01
 \`\`\`
 
-You can index, slice, check with \`in\`, and measure a tuple with \`len()\`, exactly like a list. The big difference is that a tuple is **[[immutable]]**—once created, you cannot append to it, remove items, or overwrite \`coords[0]\`.
+You can index, slice, check with \`in\`, and measure a tuple with \`len()\`, exactly like a list. The big difference is that a tuple is **[[immutable]]**: once created, you cannot append to it, remove items, or overwrite \`coords[0]\`.
 
-Why would anyone want a collection they cannot change? Because some things belong together as a fixed package—a pair of coordinates, a date \`(2026, 5, 14)\`, or a colour \`(255, 120, 0)\`. Making it a tuple tells both Python and human readers: "this group should stay fixed; catch me if I try to edit it by accident."
+Why would anyone want a collection they cannot change? Because some things belong together as a fixed package: a pair of coordinates, a date \`(2026, 5, 14)\`, or a colour \`(255, 120, 0)\`. Making it a tuple tells both Python and human readers: "this group should stay fixed; catch me if I try to edit it by accident."
 
 :::note A one-item tuple needs a trailing comma
 Parentheses are also used in math like \`(2 + 3)\`, so \`(42)\` is an integer, not a tuple. To make a tuple with one item, include a comma: \`single = (42,)\`.
@@ -96,7 +96,7 @@ Parentheses are also used in math like \`(2 + 3)\`, so \`(42)\` is an integer, n
     },
     {
       h: 'Dictionaries: labelled drawers for your data',
-      md: `When order by number feels clumsy—imagine storing a price list where you have to remember that slot \`0\` is eggs and slot \`1\` is bread—reach for a **[[dictionary]]** (\`dict\`).
+      md: `When order by number feels clumsy (imagine storing a price list where you have to remember that slot \`0\` is eggs and slot \`1\` is bread), reach for a **[[dictionary]]** (\`dict\`).
 
 A dictionary stores **[[key-value pairs|key-value pair]]** inside curly braces \`{}\`. Each **[[key]]** is a unique label (usually a [[string]]), followed by a colon \`:\` and its stored value:
 
@@ -141,7 +141,7 @@ badges = {"Ada", "Sam", "Ada"}
 print(badges)                 # {'Ada', 'Sam'} in any order: duplicate removed
 badges.add("Lin")             # add an item
 badges.discard("Sam")         # remove if present (no error if missing)
-print("Ada" in badges)        # True — very fast lookup
+print("Ada" in badges)        # True, very fast lookup
 \`\`\`
 
 Two quirks to remember about sets:
@@ -434,7 +434,7 @@ Unique genres: 3`
       answer: 0,
       options: [
         ['A tuple', 'Yes! Tuples are ordered (indexed from 0) and immutable, meaning their items cannot be modified after creation.'],
-        ['A list', 'No. Lists are ordered, yet they are mutable—you can change, append, and remove items.'],
+        ['A list', 'No. Lists are ordered, yet they are mutable: you can change, append, and remove items.'],
         ['A set', 'No. Sets are mutable and unordered, and they remove duplicates.']
       ]
     },

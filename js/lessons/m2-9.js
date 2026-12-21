@@ -20,7 +20,7 @@ Think of **[[file modes|file mode]]** like working with a paper **notebook**:
 - **\`"a"\` (append)** is flipping to the **first blank line at the end** of your existing notebook and adding new entries below what is already there.
 - **\`"r"\` (read)** is opening the notebook **without a pen in your hand**: you can read every line, yet you cannot change a word.
 
-And the **\`with\`** keyword? Think of it as an automatic habit: whenever you finish reading or writing—or even if something interrupts you halfway—\`with\` **closes the notebook cover** behind you so nothing gets smudged or lost.`
+And the **\`with\`** keyword? Think of it as an automatic habit: whenever you finish reading or writing, or even if something interrupts you halfway, \`with\` **closes the notebook cover** behind you so nothing gets smudged or lost.`
   },
   explain: `Python reads and writes files using the built-in \`open()\` [[function]] paired with the \`with\` keyword. Here is the pattern you will use almost every time:
 
@@ -32,7 +32,7 @@ with open("notes.txt", "w", encoding="utf-8") as file:
 Let's unpack each piece of that first line:
 
 1. **\`"notes.txt"\`** is the file name (or [[path]]). If it lives in your [[working directory]], the filename alone is enough.
-2. **\`"w"\`** is the **[[file mode]]**—it tells Python *how* you want to open the file.
+2. **\`"w"\`** is the **[[file mode]]**. It tells Python *how* you want to open the file.
 3. **\`encoding="utf-8"\`** picks the **[[encoding]]** rulebook that turns letters, accents, and emoji into bytes on disk. Always include \`encoding="utf-8"\` so files behave identically on Windows, macOS, and Linux.
 4. **\`with ... as file:\`** creates a **[[context manager]]**. Everything indented inside the block uses \`file\`, and the moment Python leaves that indented block, it closes the file automatically.
 
@@ -182,7 +182,7 @@ print(text.strip())`
     with open("demo.txt", "read", encoding="utf-8") as file:
          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ValueError: invalid mode: 'read'`,
-      fix: `Pass \`"r"\` to read, \`"w"\` to write (overwriting), or \`"a"\` to append—and make sure the file exists before reading.`,
+      fix: `Pass \`"r"\` to read, \`"w"\` to write (overwriting), or \`"a"\` to append, and make sure the file exists before reading.`,
       fixed: {
         lang: 'python',
         src: `with open("demo.txt", "w", encoding="utf-8") as file:

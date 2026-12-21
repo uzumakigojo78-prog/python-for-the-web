@@ -16,7 +16,7 @@ window.LESSONS['m2-8'] = {
 
 Writing the recipe on a card does not cook dinner. It only writes down the name of the dish and the steps to make it once ingredients arrive. That is what \`def\` does in Python: it saves the recipe for later.
 
-When you actually **[[call]]** the function by writing its name with parentheses—\`make_soup("tomato")\`—the chef steps up to the counter, takes your ingredient (the **[[argument]]**), follows the steps using private mixing bowls on that counter (its own **[[scope]]**), and slides the finished bowl of soup back out through the serving window (the **[[return value]]**).`
+When you actually **[[call]]** the function by writing its name with parentheses, \`make_soup("tomato")\`. The chef steps up to the counter, takes your ingredient (the **[[argument]]**), follows the steps using private mixing bowls on that counter (its own **[[scope]]**), and slides the finished bowl of soup back out through the serving window (the **[[return value]]**).`
   },
   explain: `As programs grow longer than ten lines, copying and pasting the same math or formatting logic gets messy fast. A **[[function]]** lets you package a job once, give it a clear name, and reuse it anywhere.
 
@@ -85,7 +85,7 @@ Also note: as soon as Python hits a \`return\` statement, **the function finishe
     },
     {
       h: 'Scope: variables inside a function stay private',
-      md: `Every variable created inside a function (including its parameters) is a **[[local variable]]**. Its **[[scope]]**—the part of the program where that name can be seen—is strictly inside that function.
+      md: `Every variable created inside a function (including its parameters) is a **[[local variable]]**. Its **[[scope]]**, the part of the program where that name can be seen, is strictly inside that function.
 
 \`\`\`python
 def make_badge(name):
@@ -99,7 +99,7 @@ print(badge)    # Guest: Sam
 
 Once \`make_badge\` returns, \`label\` and \`name\` are cleaned up. If you try to read \`label\` outside the function, Python raises a \`NameError\`.
 
-Even if a variable outside has the same name, creating \`total = 0\` inside a function creates a separate local variable on that function's private counter—it leaves the outer variable untouched.
+Even if a variable outside has the same name, creating \`total = 0\` inside a function creates a separate local variable on that function's private counter. It leaves the outer variable untouched.
 
 :::why Why does Python hide variables inside functions?
 Imagine a program with twenty functions. If every function shared the same \`total\` or \`count\` box, calling one helper function could silently overwrite a variable that another part of your program was still using. Local scope keeps each function self-contained and safe to reuse.
@@ -345,7 +345,7 @@ Bulk order: 45.0`
       answer: 0,
       options: [
         ['name is a parameter; "Ada" is an argument', 'Yes! A parameter is the placeholder name in def; an argument is the real value passed when calling the function.'],
-        ['name is an argument; "Ada" is a parameter', 'No. Those two terms are swapped—parameters appear in def, arguments appear in the call.'],
+        ['name is an argument; "Ada" is a parameter', 'No. Those two terms are swapped: parameters appear in def, arguments appear in the call.'],
         ['Both are return values', 'No. A return value is what comes back out from a return statement, not what goes in.']
       ]
     },
@@ -354,7 +354,7 @@ Bulk order: 45.0`
       answer: 2,
       options: [
         ['x holds 10', 'No. print() displays 10 on screen, yet it does not send 10 back to x.'],
-        ['Python raises a SyntaxError', 'No. A function without return is valid Python—it automatically returns None.'],
+        ['Python raises a SyntaxError', 'No. A function without return is valid Python: it automatically returns None.'],
         ['10 is printed, and x holds None', 'Yes! Without return, Python hands back None, so storing the call in x gives None.']
       ]
     },

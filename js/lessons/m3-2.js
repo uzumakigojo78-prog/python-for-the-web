@@ -18,9 +18,9 @@ window.LESSONS['m3-2'] = {
 - **[[CSS|css]]** (coming in the next lesson) is the **paint, wallpaper, lighting, and furniture** that makes the house look inviting.
 - **[[JavaScript|javascript]]** (Lesson 3.4) is the **wiring and moving parts**: lights that toggle when clicked, or a bell that rings without rebuilding the wall.
 
-When your [[Python|python]] [[server]] replies to a [[browser]] in Module 4, HTML is what it hands back. Even a tiny, unstyled HTML page is completely usable when its rooms are labeled clearly and its mailbox—an HTML **[[form]]**—knows where to deliver letters.`
+When your [[Python|python]] [[server]] replies to a [[browser]] in Module 4, HTML is what it hands back. Even a tiny, unstyled HTML page is completely usable when its rooms are labeled clearly and its mailbox, an HTML **[[form]]**, knows where to deliver letters.`
   },
-  explain: `Every web page you have ever visited is built from **[[HTML|html]]** (HyperText Markup Language). HTML is not a [[programming language|programming language]] like Python—it has no loops or \`if\` statements. Instead, it is a markup language: you wrap your text in labels so the browser knows what each piece *is* (a heading, a paragraph, a link, or a form).
+  explain: `Every web page you have ever visited is built from **[[HTML|html]]** (HyperText Markup Language). HTML is not a [[programming language|programming language]] like Python: it has no loops or \`if\` statements. Instead, it is a markup language: you wrap your text in labels so the browser knows what each piece *is* (a heading, a paragraph, a link, or a form).
 
 ### Tags, elements, and attributes
 
@@ -35,7 +35,7 @@ HTML labels are called **[[tags|tag]]**, written inside angle brackets \`<\` and
 - \`</p>\` is the **closing tag** (notice the forward slash \`/\`).
 - Together, the opening tag, content, and closing tag form one **[[element]]**.
 
-A few elements—like images (\`<img>\`), line breaks (\`<br>\`), metadata (\`<meta>\`), and form fields (\`<input>\`)—hold no inner text at all, so they have **no closing tag**. These are called *void elements*.
+A few elements, like images (\`<img>\`), line breaks (\`<br>\`), metadata (\`<meta>\`), and form fields (\`<input>\`), hold no inner text at all, so they have **no closing tag**. These are called *void elements*.
 
 Tags can also carry extra settings inside the opening tag, called **[[HTML attributes|html attribute]]**, written as \`name="value"\`:
 
@@ -95,7 +95,7 @@ When you nest elements properly, the browser builds a tidy family tree of elemen
 | \`<ol>\` and \`<li>\` | An ordered (numbered) list and each list item | \`<ol><li>Mix</li><li>Bake</li></ol>\` |
 
 :::tip Pick heading levels by meaning, not font size
-Use one \`<h1>\` for the page's main title, \`<h2>\` for major sections, and \`<h3>\` inside those—never skip from \`<h1>\` straight to \`<h4>\` because you wanted smaller text. In Lesson 3.3, [[CSS|css]] will let you set any font size you like.
+Use one \`<h1>\` for the page's main title, \`<h2>\` for major sections, and \`<h3>\` inside those. Never skip from \`<h1>\` straight to \`<h4>\` because you wanted smaller text. In Lesson 3.3, [[CSS|css]] will let you set any font size you like.
 :::
 
 #### Why \`alt\` text matters for accessibility
@@ -105,16 +105,16 @@ Every \`<img>\` needs an \`alt\` attribute containing **[[alt text]]**: a brief 
 - **[[Accessibility]]**: blind and low-vision visitors browse the web with screen readers that read the \`alt\` text aloud. Without it, a screen reader may read out a meaningless filename like \`img_4921.jpg\`.
 - **Broken images**: if the network drops or a filename is mistyped, the browser shows your \`alt\` text in place of the missing picture.
 
-(If an image is purely decorative and adds no information, write \`alt=""\` so screen readers skip over it quietly—never leave out the \`alt\` attribute.)
+(If an image is purely decorative and adds no information, write \`alt=""\` so screen readers skip over it quietly. Never leave out the \`alt\` attribute.)
 
 #### Semantic HTML: naming the parts of a page
 
 You can group elements using **[[semantic HTML|semantic html]]** tags that describe what each region is for:
 
-- \`<header>\` — the top banner (site title, logo)
-- \`<nav>\` — main navigation links
-- \`<main>\` — the unique main content of this page
-- \`<footer>\` — the bottom bar (copyright, contact links)
+- \`<header>\`: the top banner (site title, logo)
+- \`<nav>\`: main navigation links
+- \`<main>\`: the unique main content of this page
+- \`<footer>\`: the bottom bar (copyright, contact links)
 
 These tags do not add special visual styles on their own, yet they give screen readers, search engines, and future you an instant map of the page.`
     },
@@ -142,13 +142,13 @@ Every input needs a visible **\`<label>\`** linked to it, and a **\`name\`** att
 <input id="email" name="email" type="email" required>
 \`\`\`
 
-- **\`for="email"\` + \`id="email"\`**: connecting the label's \`for\` to the input's \`id\` does two great things—clicking the label moves the cursor into the box, and screen readers announce *"Email address"* when the visitor reaches that box.
+- **\`for="email"\` + \`id="email"\`**: connecting the label's \`for\` to the input's \`id\` does two great things: clicking the label moves the cursor into the box, and screen readers announce *"Email address"* when the visitor reaches that box.
 - **\`name="email"\`**: **this is the key your Flask server receives!** When the form is submitted, the browser pairs each input's \`name\` with whatever the user typed (for example \`email=ada@example.com\`). Without \`name\`, the browser leaves that input out completely.
 - **\`type="..."\`**: tells the browser what kind of box to draw and check:
-  - \`type="text"\` — ordinary one-line text
-  - \`type="email"\` — checks for a valid email shape (like \`name@domain\`)
-  - \`type="password"\` — masks characters with dots so nobody looking over your shoulder can read them
-  - \`type="number"\` — numeric input (can include \`min="1"\` and \`max="5"\`)
+  - \`type="text"\`: ordinary one-line text
+  - \`type="email"\`: checks for a valid email shape (like \`name@domain\`)
+  - \`type="password"\`: masks characters with dots so nobody looking over your shoulder can read them
+  - \`type="number"\`: numeric input (can include \`min="1"\` and \`max="5"\`)
 - **\`required\`**: a boolean attribute (no \`="..."\` needed). The browser stops an empty box from submitting and prompts the visitor to fill it in. (In Module 4 you will still double-check values in Python too, because browsers can be bypassed!)
 
 #### 3. Multi-line text, dropdowns, and submitting
@@ -268,7 +268,7 @@ Every input needs a visible **\`<label>\`** linked to it, and a **\`name\`** att
 5. **Lines 44–48 (\`<footer>\` to \`</html>\`)**: It draws the footer note and finishes building the element tree.
 6. **When you fill out the form and click Create account**:
    - First, the browser checks every \`required\` box and verifies that the email field contains an \`@\`. If anything is missing or invalid, it stops and shows a tooltip right in the page.
-   - Next, if everything is valid, the browser collects each input's \`name\` and value—for example \`full_name=Ada&email=ada%40example.com&password=secret&genre=scifi\`—and sends them inside a \`POST\` request body to \`/signup\`. (In the live practice area below, submissions stay safely inside the preview.)`,
+   - Next, if everything is valid, the browser collects each input's \`name\` and value, for example \`full_name=Ada&email=ada%40example.com&password=secret&genre=scifi\`, and sends them inside a \`POST\` request body to \`/signup\`. (In the live practice area below, submissions stay safely inside the preview.)`,
   output: `A rendered web page showing:
 - A small blue "BC" badge image, a large heading ("Neighborhood Book Club"), one short paragraph, and a link ("This month's picks").
 - A second heading ("Sign up for updates") followed by labeled boxes for Your name, Email address, Password (dots when typed), a Favorite genre dropdown, and a "Create account" button.
@@ -278,7 +278,7 @@ Every input needs a visible **\`<label>\`** linked to it, and a **\`name\`** att
   mistakes: [
     {
       title: 'Forgetting the `name` attribute on an `<input>`',
-      md: 'Unlike Python, HTML does not stop with an error or traceback when something is missing—browsers forgive HTML mistakes silently, which is why you must look carefully. Without `name`, the text box still draws fine and lets you type, yet the browser leaves it out when sending the form to Flask!',
+      md: 'Unlike Python, HTML does not stop with an error or traceback when something is missing. Browsers forgive HTML mistakes silently, which is why you must look carefully. Without `name`, the text box still draws fine and lets you type, yet the browser leaves it out when sending the form to Flask!',
       code: {
         lang: 'html',
         src: `<form action="/signup" method="post">
@@ -287,7 +287,7 @@ Every input needs a visible **\`<label>\`** linked to it, and a **\`name\`** att
   <button type="submit">Save</button>
 </form>`
       },
-      error: `(no error message: browsers forgive HTML errors silently — the box appears and submits normally, yet the server never receives the city value)`,
+      error: `(no error message: browsers forgive HTML errors silently. The box appears and submits normally, yet the server never receives the city value)`,
       fix: 'Add `name="city"` to the `<input>`. Think of `id` as the handle for `<label>`, and `name` as the dictionary key your Python code will look up (`request.form["city"]`).',
       fixed: {
         lang: 'html',
@@ -300,13 +300,13 @@ Every input needs a visible **\`<label>\`** linked to it, and a **\`name\`** att
     },
     {
       title: 'Forgetting a closing tag',
-      md: 'If you forget `</h1>`, the browser tries to guess where you meant to close it—often treating everything below it as part of the heading.',
+      md: 'If you forget `</h1>`, the browser tries to guess where you meant to close it, often treating everything below it as part of the heading.',
       code: {
         lang: 'html',
         src: `<h1>Welcome
 <p>Thanks for visiting our tiny bakery.</p>`
       },
-      error: `(no error message: the browser shows no traceback — instead, the paragraph may render in giant bold heading text or break the layout below)`,
+      error: `(no error message: the browser shows no traceback. Instead, the paragraph may render in giant bold heading text or break the layout below)`,
       fix: 'Match every opening tag (except void tags like `<img>`, `<input>`, `<meta>`, and `<br>`) with its closing tag: `<h1>Welcome</h1>`.',
       fixed: {
         lang: 'html',
@@ -332,7 +332,7 @@ Every input needs a visible **\`<label>\`** linked to it, and a **\`name\`** att
     },
     {
       title: 'Omitting `alt` text on an `<img>`',
-      md: 'If you leave out `alt`, the image still appears when the file loads—so sighted developers often miss the mistake until a screen reader visits or an image fails to load.',
+      md: 'If you leave out `alt`, the image still appears when the file loads, so sighted developers often miss the mistake until a screen reader visits or an image fails to load.',
       code: {
         lang: 'html',
         src: `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23d97706'/%3E%3C/svg%3E">`
@@ -561,7 +561,7 @@ Watch the live result update as you edit!`,
       q: 'What happens if `<label for="username">` is paired with `<input id="user" name="username">`?',
       answer: 1,
       options: [
-        ['Flask cannot read the input', 'Flask reads `name="username"`, which is still present—so the server still receives the value.'],
+        ['Flask cannot read the input', 'Flask reads `name="username"`, which is still present, so the server still receives the value.'],
         ['Clicking the label does not focus the input, and screen readers cannot connect them', 'Correct. `for` must match `id` character for character for accessibility and click focus to work.'],
         ['The browser refuses to render the page', 'Browsers never show an error for mismatched `for` and `id`.'],
         ['The input switches from `text` to `password`', 'Only the `type` attribute controls whether text is masked.']
@@ -591,7 +591,7 @@ Watch the live result update as you edit!`,
   recap: [
     'HTML **tags** (`<p>`, `</p>`) wrap content to form **elements**, and **HTML attributes** (`href="..."`) add settings inside opening tags.',
     'Every page uses the HTML5 skeleton: `<!DOCTYPE html>`, `<html>`, `<head>` (`<meta charset="utf-8">`, `<title>`), and `<body>`.',
-    'Nest elements like bowls—close the inner tag first—and use **semantic tags** (`<header>`, `<nav>`, `<main>`, `<footer>`) plus **`alt` text** on every `<img>`.',
+    'Nest elements like bowls: close the inner tag first, and use **semantic tags** (`<header>`, `<nav>`, `<main>`, `<footer>`) plus **`alt` text** on every `<img>`.',
     'In a **`<form>`**, `action` chooses the destination URL, `method` chooses `get` or `post`, `for`/`id` connect `<label>` to its control, and **`name`** becomes the key your Flask server receives.',
     'Browsers forgive HTML mistakes silently with no traceback, so inspect your tags, closing slashes, `for`/`id` pairs, and `name` attributes carefully.'
   ]

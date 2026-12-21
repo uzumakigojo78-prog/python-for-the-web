@@ -73,7 +73,7 @@ Object.assign(window.GLOSSARY, {
   },
   'semantic html': {
     term: 'Semantic HTML',
-    def: 'Choosing HTML tags that describe what content means—such as <header>, <nav>, <main>, and <footer>—rather than plain generic boxes.',
+    def: 'Choosing HTML tags that describe what content means, such as <header>, <nav>, <main>, and <footer>, rather than plain generic boxes.',
     where: 'm3-2'
   },
   'form': {

@@ -16,9 +16,9 @@ window.LESSONS['m1-1'] = {
     icon: '🧰',
     md: `Think of setting up Python like stocking a new kitchen before you cook your first meal.
 
-Before you can follow a recipe (write [[code]]), you need a stove installed and plugged in. On a computer, that stove is the Python [[interpreter]]—the program that reads your instructions and carries them out.
+Before you can follow a recipe (write [[code]]), you need a stove installed and plugged in. On a computer, that stove is the Python [[interpreter]], the program that reads your instructions and carries them out.
 
-An [[installer]] is like the delivery crew that unboxes the stove, bolts it into place, and hooks up the gas line. Once the crew finishes, you will also check which kitchen drawer holds the matches—a list of folders your computer checks called [[PATH|path variable]].`
+An [[installer]] is like the delivery crew that unboxes the stove, bolts it into place, and hooks up the gas line. Once the crew finishes, you will also check which kitchen drawer holds the matches, a list of folders your computer checks called [[PATH|path variable]].`
   },
   explain: `Every [[operating system]] (Windows, macOS, and Linux) handles software installation a little differently, so it helps to follow the exact steps for the machine in front of you.
 
@@ -74,7 +74,7 @@ Windows 10 and Windows 11 ship with built-in "shortcut" placeholders named \`pyt
 4. When the installer finishes, Finder usually opens a folder named after your version, such as \`/Applications/Python 3.15\`. Double-click **\`Install Certificates.command\`** inside that folder. A small terminal window pops up, updates macOS security certificates so Python can safely talk to HTTPS websites later, and prints \`process completed\`. You can close that window.
 
 :::tip Use python3 on macOS, not python
-On macOS, the command to run Python is **\`python3\`** (with a \`3\` at the end), not \`python\`. Apple removed the old \`python\` command years ago, so typing \`python\` without the \`3\` usually gives \`command not found: python\`. That does not mean your install failed—it means macOS expects \`python3\`.
+On macOS, the command to run Python is **\`python3\`** (with a \`3\` at the end), not \`python\`. Apple removed the old \`python\` command years ago, so typing \`python\` without the \`3\` usually gives \`command not found: python\`. That does not mean your install failed. It means macOS expects \`python3\`.
 :::
 
 5. Open the **Terminal** app to test it: press **Command + Space** to open Spotlight, type \`Terminal\`, and press **Enter**. Type \`python3 --version\` and press **Enter**. You should see something like \`Python 3.13.2\` (any 3.12 or newer is right).`
@@ -179,7 +179,7 @@ Python 3.12.3`,
 
 1. **Running the installer (or package manager)** copies the Python [[interpreter]] and its built-in [[standard library]] into a permanent system folder on your drive.
 2. **Updating [[PATH|path variable]]** adds Python's folder to the list of folders your [[terminal]] checks whenever you type a command. On Windows, ticking **Add python.exe to PATH** does this automatically; on macOS and Linux, the installer places \`python3\` inside a folder that is already on PATH (such as \`/usr/local/bin\` or \`/usr/bin\`).
-3. **Opening a fresh terminal** reads that updated list of folders. (If a terminal was already open before you installed Python, it still holds the old list—closing and reopening it loads the new one.)
+3. **Opening a fresh terminal** reads that updated list of folders. (If a terminal was already open before you installed Python, it still holds the old list. Closing and reopening it loads the new one.)
 4. **Typing \`python --version\` (Windows) or \`python3 --version\` (macOS/Linux)** tells the terminal to look through each PATH folder until it finds Python, launch it, print the version number, and exit right away.`,
   output: `Python 3.13.2`,
   mistakes: [
@@ -289,7 +289,7 @@ window.LESSONS['m1-2'] = {
     icon: '📱',
     md: `Using a [[terminal]] is like texting your computer instead of tapping icons in a menu.
 
-You type a short message—a [[command]]—and press **Enter**. Your computer reads the message, does the job, and texts an answer back on the next line.
+You type a short message, a [[command]], and press **Enter**. Your computer reads the message, does the job, and texts an answer back on the next line.
 
 Checking your Python version is like sending a quick "Hey, are you awake, and which model are you?" text before you ask Python to do real work.`
   },
@@ -301,15 +301,15 @@ Checking your Python version is like sending a quick "Hey, are you awake, and wh
 - **macOS**: Press **Command + Space**, type \`Terminal\`, and press **Enter**. You will see a prompt ending in \`%\` or \`$\`.
 - **Linux**: Press **Ctrl + Alt + T**, or open **Terminal** from your app launcher. You will see a prompt ending in \`$\`.
 
-The [[prompt]] is your computer saying "I am listening—type your [[command]] here." You never type the \`$\` or \`PS C:\\Users\\sam>\` part yourself.
+The [[prompt]] is your computer saying "I am listening. Type your [[command]] here." You never type the \`$\` or \`PS C:\\Users\\sam>\` part yourself.
 
 ### Three commands that check Python
 
 Depending on your [[operating system]], you will use one of these commands:
 
-- **\`python --version\`** — the standard check on **Windows** (when PATH is set up).
-- **\`py --version\`** — uses Windows's **[[py launcher]]**, a small helper installed by \`python.org\` that knows where Python lives even if \`python\` is missing from [[PATH|path variable]].
-- **\`python3 --version\`** — the standard check on **macOS** and **Linux**.
+- **\`python --version\`**: the standard check on **Windows** (when PATH is set up).
+- **\`py --version\`**: uses Windows's **[[py launcher]]**, a small helper installed by \`python.org\` that knows where Python lives even if \`python\` is missing from [[PATH|path variable]].
+- **\`python3 --version\`**: the standard check on **macOS** and **Linux**.
 
 Notice the **two hyphens** before \`version\` (\`--version\`). In terminal commands, options starting with \`-\` or \`--\` are called [[flags|flag]]. The \`--version\` flag tells Python: "Print your version number and exit right away instead of waiting for code."
 
@@ -454,7 +454,7 @@ On **macOS & Linux**: \`python3 --version\` and \`which python3\`. Knowing both 
       options: [
         ['Type exit() and press Enter', 'Yes! exit() closes Python\'s interactive prompt and brings back your terminal prompt.'],
         ['Type python --version at >>>', 'No. >>> expects Python code, so typing a terminal command there causes an error (here a NameError).'],
-        ['Uninstall and reinstall Python', 'No need! Your install is working—you are inside interactive Python.']
+        ['Uninstall and reinstall Python', 'No need! Your install is working. You are inside interactive Python.']
       ]
     },
     {
@@ -470,7 +470,7 @@ On **macOS & Linux**: \`python3 --version\` and \`which python3\`. Knowing both 
   recap: [
     'Use python --version or py --version on Windows, and python3 --version on macOS and Linux.',
     'Version numbers follow major.minor.patch (for example 3.13.2); any 3.12 or newer release works for this course.',
-    '"Not recognized" or "command not found" means the terminal could not find that command name in its PATH list—check with where.exe python (Windows) or which python3 (macOS/Linux).',
+    '"Not recognized" or "command not found" means the terminal could not find that command name in its PATH list: check with where.exe python (Windows) or which python3 (macOS/Linux).',
     'If you see >>> after typing python, type exit() and press Enter to leave interactive mode.'
   ]
 };
@@ -506,7 +506,7 @@ On the download page, make sure you download **Visual Studio Code** (blue ribbon
 2. Open VS Code.
 3. Click the **Extensions** icon on the far-left sidebar (four little squares, or press **Ctrl+Shift+X** on Windows/Linux, **Cmd+Shift+X** on macOS).
 4. Type \`Python\` in the search box.
-5. Click the very first result named **Python**, published by **Microsoft** (check that the publisher line says \`Microsoft\`—there are many community add-ons with similar names). Click **Install**.
+5. Click the very first result named **Python**, published by **Microsoft** (check that the publisher line says \`Microsoft\`; there are many community add-ons with similar names). Click **Install**.
 
 ### Step 2: Open a folder (not only a single file)
 
@@ -517,15 +517,15 @@ A very common beginner trap is choosing *File -> New File* right away without op
 - VS Code remembers which Python [[interpreter]] and [[virtual environment]] belong to that project.
 
 Try this now:
-1. Create an empty folder on your computer—for example \`pyweb-intro\` inside your Documents or Desktop.
+1. Create an empty folder on your computer, for example \`pyweb-intro\` inside your Documents or Desktop.
 2. In VS Code, choose **File -> Open Folder...** (on macOS: **File -> Open...**) and select \`pyweb-intro\`. If VS Code asks *"Do you trust the authors of the files in this folder?"*, click **Yes, I trust the authors**.
 
 ### Step 3: Create \`hello.py\` and select your interpreter
 
 1. In the left Explorer sidebar, hover over \`PYWEB-INTRO\` and click the **New File** icon (a page with a \`+\`).
-2. Name the file \`hello.py\` and press **Enter**. Make sure it ends in **\`.py\`**—that tells both VS Code and Python that this file holds Python code.
+2. Name the file \`hello.py\` and press **Enter**. Make sure it ends in **\`.py\`**. That tells both VS Code and Python that this file holds Python code.
 3. Type the two lines shown in the code example below, then save the file with **Ctrl+S** (Windows/Linux) or **Cmd+S** (macOS). Notice that while a file has unsaved changes, VS Code shows a **solid dot** next to its name on the tab; once saved, the dot turns back into an \`X\`.
-4. Look at the **bottom-right corner** of the blue/dark status bar in VS Code. You should see something like \`3.13.2\` (your Python version). If it says **Select Interpreter**, click it—or open the Command Palette (**Ctrl+Shift+P** / **Cmd+Shift+P**), type \`Python: Select Interpreter\`, and pick your Python interpreter (any version 3.12 or higher).
+4. Look at the **bottom-right corner** of the blue/dark status bar in VS Code. You should see something like \`3.13.2\` (your Python version). If it says **Select Interpreter**, click it, or open the Command Palette (**Ctrl+Shift+P** / **Cmd+Shift+P**), type \`Python: Select Interpreter\`, and pick your Python interpreter (any version 3.12 or higher).
 
 ### Step 4: Run \`hello.py\` two ways
 
@@ -561,9 +561,9 @@ Python is ready.`,
     },
     {
       title: 'Forgetting to save before running',
-      md: 'You edited `hello.py`, saw a dot on the editor tab, and immediately ran `python hello.py` in the terminal. Python reads the file from your disk—not unsaved text in memory—so it runs the last saved version. If you never saved the file, that version is empty and nothing is printed; if you saved earlier, you see the old output.',
+      md: 'You edited `hello.py`, saw a dot on the editor tab, and immediately ran `python hello.py` in the terminal. Python reads the file from your disk, not unsaved text in memory, so it runs the last saved version. If you never saved the file, that version is empty and nothing is printed; if you saved earlier, you see the old output.',
       code: { lang: 'text', src: `Tab shows:  hello.py ●   (unsaved dot!)` },
-      error: `(no error message — terminal prints nothing at all)`,
+      error: `(no error message: terminal prints nothing at all)`,
       fix: `Always press **Ctrl+S** (Windows/Linux) or **Cmd+S** (macOS) before running, until the dot on the tab disappears. (You can also turn on **File -> Auto Save** in VS Code.)`
     },
     {
@@ -660,7 +660,7 @@ window.LESSONS['m1-4'] = {
     icon: '🧭',
     md: `Imagine your computer's folders as rooms inside a big house.
 
-When you use Finder or File Explorer, you double-click doors to walk from room to room and look around with your eyes. When you use the [[terminal]], you are still walking from room to room—except you send text commands instead of clicking.
+When you use Finder or File Explorer, you double-click doors to walk from room to room and look around with your eyes. When you use the [[terminal]], you are still walking from room to room, except you send text commands instead of clicking.
 
 The room you are standing in right now is called your [[working directory]]. Every command you type acts inside that room unless you tell it otherwise.`
   },
@@ -677,20 +677,20 @@ The room you are standing in right now is called your [[working directory]]. Eve
 
 Every terminal command has up to three parts separated by spaces: **\`command\`**, optional **[[flags|flag]]** (starting with \`-\` or \`--\`), and optional **[[arguments|argument (command)]]** (such as a folder or file name).
 
-1. **\`pwd\` — Print Working Directory ("Where am I standing?")**
-   Works on Windows PowerShell, macOS, and Linux. It prints the full [[path]] of your current folder—for example \`C:\\Users\\sam\` or \`/Users/sam\`.
+1. **\`pwd\`: Print Working Directory ("Where am I standing?")**
+   Works on Windows PowerShell, macOS, and Linux. It prints the full [[path]] of your current folder, for example \`C:\\Users\\sam\` or \`/Users/sam\`.
 
-2. **\`ls\` (and \`dir\`) — List ("What is in this room?")**
+2. **\`ls\` (and \`dir\`): List ("What is in this room?")**
    Shows the files and subfolders inside your current folder. Both \`ls\` and \`dir\` work in Windows PowerShell, while macOS and Linux use \`ls\`.
    - On **macOS & Linux**, adding flags changes what \`ls\` shows: **\`ls -la\`** combines two single-letter flags: **\`-l\`** (long format: shows file sizes, dates, and permissions) and **\`-a\`** (all files: includes hidden files starting with a dot, like \`.venv\`).
    - On **Windows PowerShell**, hidden files are shown with the **\`-Force\`** flag: **\`ls -Force\`** (or \`dir -Force\`).
 
-3. **\`mkdir\` — Make Directory ("Build a new room")**
+3. **\`mkdir\`: Make Directory ("Build a new room")**
    Creates a new folder inside your current folder, as in \`mkdir projects\`.
    - On **macOS & Linux**, adding the **\`-p\`** flag (**\`mkdir -p projects/hello-app\`**) creates parent folders automatically if \`projects\` does not exist yet (and does not complain if it already exists).
    - On **Windows PowerShell**, \`mkdir projects\\hello-app\` creates intermediate folders automatically without needing a flag.
 
-4. **\`cd\` — Change Directory ("Walk into a room")**
+4. **\`cd\`: Change Directory ("Walk into a room")**
    Moves you into another folder:
    - \`cd hello-app\` walks into the \`hello-app\` subfolder.
    - **\`cd ..\`** walks **up one level** to the [[parent directory]] (note the space between \`cd\` and \`..\`!).
@@ -701,7 +701,7 @@ Every terminal command has up to three parts separated by spaces: **\`command\`*
    Runs the file \`hello.py\` inside your current [[working directory]]. If you are standing in the wrong folder, Python cannot see \`hello.py\` and will report \`No such file or directory\`.
 
 :::tip Press Tab to autocomplete names
-You never have to type long folder or file names letter by letter! Type the first two or three letters—such as \`cd proj\`—and press the **Tab** key. The [[shell]] fills in the rest of the name for you, and adds quotes automatically if the name has spaces.
+You never have to type long folder or file names letter by letter! Type the first two or three letters, such as \`cd proj\`, and press the **Tab** key. The [[shell]] fills in the rest of the name for you, and adds quotes automatically if the name has spaces.
 :::`,
   code: [
     {
@@ -802,7 +802,7 @@ $ pwd
    - macOS: \`/Users/sam\`
    - Linux: \`/home/sam\`
 2. **\`pwd\`** prints that exact starting path. (PowerShell puts a small \`Path\` heading above it.) Nothing changes; you are still in your home directory.
-3. **\`mkdir projects\\hello-app\`** (Windows) or **\`mkdir -p projects/hello-app\`** (macOS/Linux) creates two nested folders inside your home directory. Note that **\`mkdir\` does NOT move you into the new folder**—you are still standing in your home directory!
+3. **\`mkdir projects\\hello-app\`** (Windows) or **\`mkdir -p projects/hello-app\`** (macOS/Linux) creates two nested folders inside your home directory. Note that **\`mkdir\` does NOT move you into the new folder**. You are still standing in your home directory!
 4. **\`cd projects\\hello-app\`** (or \`cd projects/hello-app\`) walks down two levels. Your working directory is now \`C:\\Users\\sam\\projects\\hello-app\` (Windows) or \`/Users/sam/projects/hello-app\` (macOS).
 5. **\`pwd\`** (macOS/Linux) confirms you arrived inside \`hello-app\`. On Windows, the \`Directory:\` heading printed by the next command tells you the same thing.
 6. **\`ls -Force\`** (Windows) or **\`ls -la\`** (macOS/Linux) peeks inside \`hello-app\` and lists \`hello.py\` (along with hidden dot-entries on macOS/Linux). To follow along, first open the new \`hello-app\` folder in VS Code and save a file named \`hello.py\` there containing \`print("Hello from the terminal!")\`. Without it, the folder is empty and the next command fails. Your working directory is still \`hello-app\`.
@@ -869,7 +869,7 @@ $ cd ..`
       q: 'After you run mkdir my-app, which folder is your terminal standing in?',
       answer: 0,
       options: [
-        ['The same folder you were already in—mkdir creates the folder without moving you', 'Yes! You still need cd my-app to step inside the new folder.'],
+        ['The same folder you were already in: mkdir creates the folder without moving you', 'Yes! You still need cd my-app to step inside the new folder.'],
         ['Inside my-app automatically', 'No. mkdir only creates the folder; cd changes your working directory.'],
         ['Your computer\'s root directory', 'No. You stay right where you were.']
       ]
@@ -897,7 +897,7 @@ $ cd ..`
       answer: 0,
       options: [
         ['Your terminal\'s working directory is a different folder from where hello.py is saved', 'Yes! Run pwd and ls to check where you are standing, then cd into the folder that holds hello.py.'],
-        ['Python is not installed', 'No. Python itself started and printed that error—the only problem is that it could not find hello.py in the current folder.'],
+        ['Python is not installed', 'No. Python itself started and printed that error. The only problem is that it could not find hello.py in the current folder.'],
         ['Your file needs a capital H', 'On Windows filenames ignore case, though matching exact spelling is always best; the main cause is standing in the wrong folder.']
       ]
     }
@@ -919,7 +919,7 @@ window.LESSONS['m1-5'] = {
   goal: [
     'explain why every Python project gets its own virtual environment',
     'create a .venv folder with python -m venv .venv and understand the -m flag',
-    'activate and deactivate a virtual environment on PowerShell, Command Prompt, macOS, and Linux—including fixing PowerShell\'s execution-policy error'
+    'activate and deactivate a virtual environment on PowerShell, Command Prompt, macOS, and Linux, including fixing PowerShell\'s execution-policy error'
   ],
   analogy: {
     icon: '🍱',
@@ -942,7 +942,7 @@ Let's read every piece of that command:
 - **\`python\`** (or \`python3\`): runs your installed Python interpreter.
 - **\`-m\`**: a [[flag]] meaning **"run a module (a ready-made Python tool) as a command."** Python finds the tool by its name, so you do not need to know where its file is. (Never name your own file \`venv.py\` or \`pip.py\`: Python looks in your current folder first and would run your file instead.)
 - **\`venv\`**: Python's built-in tool for making virtual environments.
-- **\`.venv\`**: the name of the new folder it creates right inside your project. Starting the name with a dot (\`.\`) is a widely followed convention—it marks the folder as project support machinery rather than code you wrote, and VS Code automatically detects a folder named \`.venv\`.
+- **\`.venv\`**: the name of the new folder it creates right inside your project. Starting the name with a dot (\`.\`) is a widely followed convention: it marks the folder as project support machinery rather than code you wrote, and VS Code automatically detects a folder named \`.venv\`.
 
 ### Activating the box (and the PowerShell rule)
 
@@ -1043,7 +1043,7 @@ $`,
 
 1. **You stand inside your project folder** (for example \`todo-app\`) and run \`python -m venv .venv\` (or \`python3 -m venv .venv\`).
 2. **Python creates a new \`.venv\` folder** containing a link to Python, a fresh copy of \`pip\`, and an empty \`site-packages\` folder where this project's packages will live. On Windows, activation scripts go into \`.venv\\Scripts\\\`; on macOS and Linux, they go into \`.venv/bin/\`.
-3. **You run the activation command** for your terminal (\`.venv\\Scripts\\Activate.ps1\`, \`.venv\\Scripts\\activate.bat\`, or \`source .venv/bin/activate\`). Activation does **not** move your [[working directory]]—you are still standing in \`todo-app\`. Instead, it temporarily places \`.venv\\Scripts\` (or \`.venv/bin\`) at the **very front** of this terminal window's [[PATH|path variable]].
+3. **You run the activation command** for your terminal (\`.venv\\Scripts\\Activate.ps1\`, \`.venv\\Scripts\\activate.bat\`, or \`source .venv/bin/activate\`). Activation does **not** move your [[working directory]]: you are still standing in \`todo-app\`. Instead, it temporarily places \`.venv\\Scripts\` (or \`.venv/bin\`) at the **very front** of this terminal window's [[PATH|path variable]].
 4. **Your prompt adds \`(.venv)\`** to remind you which box is open. Whenever you type \`python\` or \`pip\` now, the terminal checks the front of PATH first and picks the copies inside \`.venv\`.
 5. **When you type \`deactivate\`**, the script removes \`.venv\` from the front of PATH and removes \`(.venv)\` from your prompt. Your \`.venv\` folder and everything installed inside it stay safely on disk, waiting for next time you activate it!`,
   output: `Python 3.13.2`,
@@ -1066,7 +1066,7 @@ $`,
       title: 'Creating .venv inside your home folder instead of a project folder',
       md: 'If you run `python -m venv .venv` right after opening a terminal without `cd`ing into your project folder first, you accidentally create a single `.venv` in `C:\\Users\\sam` or `/Users/sam` for everything.',
       code: { lang: 'terminal', src: `$ pwd\n/Users/sam\n$ python3 -m venv .venv` },
-      error: `(no error — yet every project ends up sharing the same home-folder .venv)`,
+      error: `(no error: yet every project ends up sharing the same home-folder .venv)`,
       fix: `Always \`cd\` into your specific project folder (like \`cd projects/todo-app\`) *before* running \`python -m venv .venv\`. If you made one in your home folder by accident, run \`deactivate\` and delete that stray \`.venv\` folder.`
     },
     {
@@ -1111,7 +1111,7 @@ $ deactivate`
       answer: 1,
       options: [
         ['Creates a file named m.py', 'No. -m never creates a file named m.py.'],
-        ['Tells Python to run its built-in venv module as a command', 'Yes! -m stands for "module"—it runs venv from Python\'s standard library.'],
+        ['Tells Python to run its built-in venv module as a command', 'Yes! -m stands for "module": it runs venv from Python\'s standard library.'],
         ['Installs packages from the internet automatically', 'No. venv only creates an empty local environment; pip handles downloads.']
       ]
     },
@@ -1167,11 +1167,11 @@ window.LESSONS['m1-6'] = {
     icon: '📦',
     md: `Python comes with a generous built-in toolbox (the [[standard library]]), yet it cannot include every web framework, image tool, or database connector on Earth.
 
-Think of **[[PyPI|pypi]]** (the Python Package Index) as a huge free hardware warehouse of community-built [[packages|package]]. **[[pip]]** is your delivery courier: you tell pip *"Go fetch Flask"*, and it downloads [[Flask|flask]]—plus any smaller helper parts Flask needs (called [[dependencies|dependency]])—and unpacks them neatly into your project's [[virtual environment]] lunchbox.
+Think of **[[PyPI|pypi]]** (the Python Package Index) as a huge free hardware warehouse of community-built [[packages|package]]. **[[pip]]** is your delivery courier: you tell pip *"Go fetch Flask"*, and it downloads [[Flask|flask]], plus any smaller helper parts Flask needs (called [[dependencies|dependency]]), and unpacks them neatly into your project's [[virtual environment]] lunchbox.
 
 And \`requirements.txt\` is the **packing list** for that lunchbox, so you can hand the list to a teammate (or a web server) and have them pack the exact same ingredients with one command.`
   },
-  explain: `Once your virtual environment is [[activated|activate]] (you see \`(.venv)\` at the start of your [[prompt]]), you are ready to install third-party [[packages|package]] with **[[pip]]**—Python's package installer.
+  explain: `Once your virtual environment is [[activated|activate]] (you see \`(.venv)\` at the start of your [[prompt]]), you are ready to install third-party [[packages|package]] with **[[pip]]**, Python's package installer.
 
 ### Always check for \`(.venv)\` first, and prefer \`python -m pip\`
 
@@ -1190,7 +1190,7 @@ Even inside an active \`.venv\`, writing **\`python -m pip install flask\`** is 
 4. **\`pip uninstall flask\`**
    Removes a package from \`.venv\`. pip prints which files will be removed and asks \`Proceed (Y/n)?\`. Type \`y\` and press **Enter** (or pass the \`-y\` flag to confirm right away).
 5. **\`pip freeze > requirements.txt\`**
-   \`pip freeze\` prints every installed package in \`name==version\` format (for example \`Flask==3.1.0\`). The **\`>\`** symbol is [[redirection]]—instead of printing that list on your screen, the terminal writes it into a file named [[requirements.txt]].
+   \`pip freeze\` prints every installed package in \`name==version\` format (for example \`Flask==3.1.0\`). The **\`>\`** symbol is [[redirection]]: instead of printing that list on your screen, the terminal writes it into a file named [[requirements.txt]].
 6. **\`pip install -r requirements.txt\`**
    When someone downloads your project from GitHub (or you deploy your app to a server), they create a fresh \`.venv\`, activate it, and run this command. The **\`-r\`** flag means **"read package names from this requirements file"** and installs every listed package at those exact versions.
 
@@ -1199,7 +1199,7 @@ On modern Linux distributions (such as Ubuntu 24.04 or Debian 12+) and macOS Pyt
 
 \`error: externally-managed-environment\`
 
-That is a safety guard! Your operating system uses Python internally for system menus and package tools, so it refuses to let \`pip\` alter global system packages. **Do not** bypass it with \`--break-system-packages\`. The intended solution is activating your \`.venv\` first—inside \`.venv\`, \`python -m pip install flask\` works without error every time.
+That is a safety guard! Your operating system uses Python internally for system menus and package tools, so it refuses to let \`pip\` alter global system packages. **Do not** bypass it with \`--break-system-packages\`. The intended solution is activating your \`.venv\` first: inside \`.venv\`, \`python -m pip install flask\` works without error every time.
 :::`,
   code: {
     lang: 'terminal',
@@ -1251,7 +1251,7 @@ Uninstalling Flask-3.1.0:
       21: ['pip confirms it found Flask 3.1.0.', 'Feedback before removal.'],
       22: ['pip prints what it is removing.', 'Status line from pip uninstall.'],
       23: ['Confirms Flask was uninstalled cleanly.', 'Note: dependencies installed with Flask stay until removed or rebuilt.'],
-      24: ['Reads requirements.txt via the -r flag and installs every listed package at its pinned version.', 'Rebuilds your exact environment—including reinstalling Flask 3.1.0—in one step.']
+      24: ['Reads requirements.txt via the -r flag and installs every listed package at its pinned version.', 'Rebuilds your exact environment, including reinstalling Flask 3.1.0, in one step.']
     }
   },
   walkthrough: `Notice how every command above runs while \`(.venv)\` is shown in the [[prompt]]:
@@ -1375,7 +1375,7 @@ window.LESSONS['m1-7'] = {
     icon: '🩺',
     md: `When a car will not start, a mechanic does not buy a new car. They follow a short checklist: Is there fuel? Is the battery connected? Is the key turned?
 
-Setup errors work the exact same way. Every strange message your terminal or VS Code prints is a **clue, not a failure**. Learning to read the clue—and knowing three quick diagnostic commands—turns a frustrating roadblock into a 30-second fix.`
+Setup errors work the exact same way. Every strange message your terminal or VS Code prints is a **clue, not a failure**. Learning to read the clue, and knowing three quick diagnostic commands, turns a frustrating roadblock into a 30-second fix.`
   },
   explain: `Even experienced developers run into setup hiccups when switching computers or starting a new project. Below is your complete field guide to the eight most common setup problems in Python web development, why each one happens, and the exact steps to fix it.
 
@@ -1415,7 +1415,7 @@ Whenever Python or \`pip\` behaves unexpectedly, run these checks in your termin
       md: `Look at two places whenever Flask or another package claims to be missing:
 
 1. **Bottom-right corner of VS Code** (with a \`.py\` file open): does the Python version shown there mention \`.venv\`, as in \`3.13.2 ('.venv': venv)\`? The exact wording depends on your version of the Python extension. If \`.venv\` is not mentioned, run **Python: Select Interpreter** and choose the \`.venv\` entry inside your project folder.
-2. **Your terminal prompt**: does it start with \`(.venv)\`? If you opened a terminal *before* selecting \`.venv\`, either run the activation command manually or trash the terminal tab (trash-can icon) and open a fresh **Terminal -> New Terminal**—VS Code activates \`.venv\` automatically in new terminals once selected!`
+2. **Your terminal prompt**: does it start with \`(.venv)\`? If you opened a terminal *before* selecting \`.venv\`, either run the activation command manually or trash the terminal tab (trash-can icon) and open a fresh **Terminal -> New Terminal**. VS Code activates \`.venv\` automatically in new terminals once selected!`
     }
   ],
   code: [
@@ -1430,7 +1430,7 @@ C:\\Users\\sam\\projects\\todo-app\\.venv\\Scripts\\python.exe
 $ python -m pip --version
 pip 25.0 from C:\\Users\\sam\\projects\\todo-app\\.venv\\Lib\\site-packages\\pip (python 3.13)`,
       notes: {
-        1: ['Asks PowerShell to list every python executable on PATH in search order.', 'The very first line printed is the winner—the one Windows runs when you type python.'],
+        1: ['Asks PowerShell to list every python executable on PATH in search order.', 'The very first line printed is the winner, the one Windows runs when you type python.'],
         2: ['The active .venv python.exe appears first when (.venv) is activated.', 'Confirms your terminal is using the project\'s virtual environment instead of global Python.'],
         3: ['Your system-wide Python 3.13 sits second in line.', 'Shown for reference; PowerShell stops at the first match unless .venv is deactivated.'],
         4: ['Runs Python with the -c flag ("command") to execute a one-line snippet without making a file.', 'sys.executable prints the exact Python file currently running.'],
@@ -1461,7 +1461,7 @@ pip 25.0 from /Users/sam/projects/todo-app/.venv/lib/python3.13/site-packages/pi
   walkthrough: `When something breaks, walk through this four-step troubleshooting trace instead of guessing:
 
 1. **Read the last line of the error first.** Is it a shell error (\`not recognized\`, \`command not found\`, \`cannot be loaded\`) or a Python error (\`ModuleNotFoundError: No module named 'flask'\`)?
-2. **If it is a shell error finding \`python\`**: check \`where.exe python\` (Windows) or \`which python3\` (macOS/Linux). If nothing appears—or only \`WindowsApps\\python.exe\` appears—fix your [[PATH|path variable]] or use \`python3\` (macOS/Linux), then **open a brand-new terminal**.
+2. **If it is a shell error finding \`python\`**: check \`where.exe python\` (Windows) or \`which python3\` (macOS/Linux). If nothing appears, or only \`WindowsApps\\python.exe\` appears, fix your [[PATH|path variable]] or use \`python3\` (macOS/Linux), then **open a brand-new terminal**.
 3. **If it is a PowerShell script error**: run \`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\` once and re-run \`.venv\\Scripts\\Activate.ps1\`.
 4. **If Python runs yet says \`ModuleNotFoundError: No module named 'flask'\`**: check your prompt for \`(.venv)\` and run \`python -c "import sys; print(sys.executable)"\` alongside \`python -m pip --version\`. If they do not both show \`.venv\`, activate \`.venv\` (or select \`.venv\` in VS Code's interpreter picker) and install with \`python -m pip install flask\`.`,
   output: `C:\\Users\\sam\\projects\\todo-app\\.venv\\Scripts\\python.exe
@@ -1472,7 +1472,7 @@ pip 25.0 from C:\\Users\\sam\\projects\\todo-app\\.venv\\Lib\\site-packages\\pip
       md: 'You installed Flask yesterday inside `.venv`. Today you opened a fresh terminal, forgot to activate `.venv`, and ran your app.',
       code: { lang: 'terminal', src: `$ python app.py` },
       error: `Traceback (most recent call last):\n  File "C:\\Users\\sam\\projects\\todo-app\\app.py", line 1, in <module>\n    from flask import Flask\nModuleNotFoundError: No module named 'flask'`,
-      fix: `Look at your terminal prompt—\`(.venv)\` is missing! Activate your virtual environment (\`.venv\\Scripts\\Activate.ps1\` on PowerShell, \`source .venv/bin/activate\` on macOS/Linux) so \`(.venv)\` returns, then run \`python app.py\` again.`
+      fix: `Look at your terminal prompt: \`(.venv)\` is missing! Activate your virtual environment (\`.venv\\Scripts\\Activate.ps1\` on PowerShell, \`source .venv/bin/activate\` on macOS/Linux) so \`(.venv)\` returns, then run \`python app.py\` again.`
     },
     {
       title: 'Windows opens the Microsoft Store instead of running Python',

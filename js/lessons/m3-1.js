@@ -18,9 +18,9 @@ window.LESSONS['m3-1'] = {
 Now look closely at the **order slip** the waiter carries between table and kitchen.
 
 - **The [[URL|url]]** is the exact destination on the slip: which building, which kitchen door (the **[[port]]**), which dish on the menu (the **[[path]]**), and special notes like "extra cheese, page 2" (the **[[query string]]**).
-- **The [[HTTP method|http method]]** is the action verb at the top of the slip. \`GET\` means *"please bring me a copy of the menu—nothing in the kitchen changes."* \`POST\` means *"take this sealed order form into the kitchen and cook something new."*
+- **The [[HTTP method|http method]]** is the action verb at the top of the slip. \`GET\` means *"please bring me a copy of the menu; nothing in the kitchen changes."* \`POST\` means *"take this sealed order form into the kitchen and cook something new."*
 - **[[Headers|header]]** are sticky notes clipped to the slip: *"Customer speaks English"*, *"Kitchen is sending back HTML"*.
-- **Why HTTP is [[stateless]]**: our waiter has zero short-term memory. The moment a plate lands on your table, the waiter forgets you ever ordered. To recognize you next trip, the kitchen hands you a numbered claim ticket—a **[[cookie]]**—that you hand back with your next request.`
+- **Why HTTP is [[stateless]]**: our waiter has zero short-term memory. The moment a plate lands on your table, the waiter forgets you ever ordered. To recognize you next trip, the kitchen hands you a numbered claim ticket, a **[[cookie]]**, that you hand back with your next request.`
   },
   explain: `You already know the heartbeat of the web: the [[client]] (your browser) sends an HTTP [[request]], and the [[server]] replies with an HTTP [[response]]. Now let us inspect every piece of that conversation in detail, because in Module 4 your [[Flask|flask]] code will read those pieces directly.
 
@@ -47,7 +47,7 @@ scheme        domain      port  path   query string  fragment
 The browser strips off everything from \`#\` onward before sending the request. Your Python server **never sees the fragment**; the browser uses it locally after the page arrives.
 :::
 
-Because URLs cannot safely contain raw spaces or certain punctuation, browsers convert special characters in a query string—for example, a space becomes \`+\` or \`%20\`, so \`spicy pizza\` turns into \`q=spicy+pizza\`. Python's \`urllib.parse\` handles that conversion for you.
+Because URLs cannot safely contain raw spaces or certain punctuation, browsers convert special characters in a query string. For example, a space becomes \`+\` or \`%20\`, so \`spicy pizza\` turns into \`q=spicy+pizza\`. Python's \`urllib.parse\` handles that conversion for you.
 
 ### HTTP methods: GET vs POST (and friends)
 
@@ -76,26 +76,26 @@ Web browsers only send \`GET\` and \`POST\` from ordinary links and HTML [[forms
   sections: [
     {
       h: 'Headers: the extra notes on every message',
-      md: `Between the first line of a request (or response) and the blank line before the body sits a stack of **[[headers|header]]**. Each header is one \`Name: Value\` line carrying metadata—information *about* the message rather than the page itself.
+      md: `Between the first line of a request (or response) and the blank line before the body sits a stack of **[[headers|header]]**. Each header is one \`Name: Value\` line carrying metadata, information *about* the message rather than the page itself.
 
 Common **request headers** sent by your browser:
 
-- \`Host: shop.example.com\` — names the website you want (one server computer can host many sites).
-- \`User-Agent: Mozilla/5.0 ...\` — identifies which browser and operating system sent the request.
-- \`Accept: text/html\` — tells the server what format the browser expects back (a web page versus [[JSON|json]] data).
-- \`Cookie: session_id=abc123\` — hands back a saved cookie so the server recognizes you.
+- \`Host: shop.example.com\`: names the website you want (one server computer can host many sites).
+- \`User-Agent: Mozilla/5.0 ...\`: identifies which browser and operating system sent the request.
+- \`Accept: text/html\`: tells the server what format the browser expects back (a web page versus [[JSON|json]] data).
+- \`Cookie: session_id=abc123\`: hands back a saved cookie so the server recognizes you.
 
 Common **response headers** sent back by the server:
 
-- \`Content-Type: text/html; charset=utf-8\` — tells the browser how to interpret the body (for example HTML, CSS, an image, or \`application/json\`).
-- \`Location: /dashboard\` — tells the browser where to go next during a [[redirect]].
-- \`Set-Cookie: session_id=abc123; HttpOnly\` — asks the browser to store a cookie for future requests.
+- \`Content-Type: text/html; charset=utf-8\`: tells the browser how to interpret the body (for example HTML, CSS, an image, or \`application/json\`).
+- \`Location: /dashboard\`: tells the browser where to go next during a [[redirect]].
+- \`Set-Cookie: session_id=abc123; HttpOnly\`: asks the browser to store a cookie for future requests.
 
 In Module 4, Flask sets \`Content-Type\` automatically when you return HTML, and lets you read incoming request headers whenever you need them.`
     },
     {
       h: 'Status codes: reading the 1xx to 5xx families',
-      md: `Every HTTP response starts with a three-digit **[[status code]]**. You do not need to memorize dozens of numbers—the **first digit** tells you the whole story right away:
+      md: `Every HTTP response starts with a three-digit **[[status code]]**. You do not need to memorize dozens of numbers: the **first digit** tells you the whole story right away:
 
 | Family | Meaning | Plain English |
 |---|---|---|
@@ -114,21 +114,21 @@ Here are the specific status codes you will meet most often as a Python web deve
 | \`301\` | Moved Permanently | A page moved forever to a new URL in the \`Location\` header. |
 | \`302\` | Found (Temporary Redirect) | A temporary **[[redirect]]**. Flask's \`redirect()\` sends \`302\` by default. In lesson 4.7 you will use it after a form submission, so that refreshing the page does not send the form again. |
 | \`400\` | Bad Request | The server could not understand the request (missing field or malformed data). |
-| \`401\` | Unauthorized | You must log in first—the server does not know who you are yet. |
+| \`401\` | Unauthorized | You must log in first. The server does not know who you are yet. |
 | \`403\` | Forbidden | The server knows who you are, and you do not have permission (for example, editing someone else's post). |
 | \`404\` | Not Found | No page or [[route]] exists at that path. |
 | \`405\` | Method Not Allowed | The path exists, but not for the HTTP method you used (for instance, sending \`POST\` to a \`GET\`-only route). |
 | \`500\` | Internal Server Error | Your server's Python code crashed with an unhandled [[exception]]. |
 
 :::why 4xx vs 5xx tells you where to look for the bug
-When your own Flask app shows **404** or **405**, check the URL path or the form's \`method\`—the server is healthy, and it rejected the request. When you see **500**, look at the terminal where Flask is running: there will be a Python [[traceback]] waiting for you. Errors are clues, not failures!
+When your own Flask app shows **404** or **405**, check the URL path or the form's \`method\`. The server is healthy, and it rejected the request. When you see **500**, look at the terminal where Flask is running: there will be a Python [[traceback]] waiting for you. Errors are clues, not failures!
 :::`,
     },
     {
       h: 'HTTP is stateless (and why cookies exist)',
       md: `HTTP is **[[stateless]]**: every single request starts from scratch, with no memory of any earlier request. Even if you logged in ten seconds ago and click a second link on the same site, the HTTP protocol itself does not remember who you are.
 
-That design makes the web fast and reliable—any server in a cluster can answer your next request without holding an open conversation with you.
+That design makes the web fast and reliable: any server in a cluster can answer your next request without holding an open conversation with you.
 
 So how do shopping carts and user accounts work? With **[[cookies|cookie]]**!
 
@@ -141,7 +141,7 @@ In Module 4 and Module 6, Flask's \`session\` object will manage signed cookies 
     },
     {
       h: 'Inspecting and building URLs in Python (urllib.parse)',
-      md: `Python's [[standard library|standard library]] includes a [[module]] named \`urllib.parse\` with ready-made tools for taking URLs apart and putting them back together safely—no extra packages or internet connection needed.
+      md: `Python's [[standard library|standard library]] includes a [[module]] named \`urllib.parse\` with ready-made tools for taking URLs apart and putting them back together safely, no extra packages or internet connection needed.
 
 - \`urlparse(url)\` splits a URL string into an [[object]] with [[attributes|attribute]] like \`.scheme\`, \`.hostname\`, \`.port\`, \`.path\`, \`.query\`, and \`.fragment\`.
 - \`parse_qs(query_string)\` turns a query string like \`"q=pizza&page=2"\` into a [[dictionary]]. Notice one quirk: because a URL is allowed to repeat a key (\`?tag=python&tag=web\`), \`parse_qs()\` **always stores each value inside a [[list]]**, such as \`{'q': ['pizza'], 'page': ['2']}\`.
@@ -230,7 +230,7 @@ print("Page:", page)`
     },
     {
       title: 'Forgetting that `parse_qs()` returns lists (`AttributeError`)',
-      md: 'Because a query string can repeat the same key (`?tag=a&tag=b`), `parse_qs()` always wraps each value inside a list—even when there is only one value. Treating `params["q"]` as a string causes an error as soon as you call a string method on it.',
+      md: 'Because a query string can repeat the same key (`?tag=a&tag=b`), `parse_qs()` always wraps each value inside a list, even when there is only one value. Treating `params["q"]` as a string causes an error as soon as you call a string method on it.',
       code: {
         lang: 'python',
         src: `from urllib.parse import parse_qs
@@ -254,7 +254,7 @@ print(params["q"][0].upper())`
     },
     {
       title: 'Sending `POST` to a route that only allows `GET` (`405 Method Not Allowed`)',
-      md: 'Your form submits to `/menu`, and `/menu` definitely exists—so why did the server reject it? In Flask, every route accepts `GET` by default, and rejects `POST` unless you explicitly list `methods=["GET", "POST"]`.',
+      md: 'Your form submits to `/menu`, and `/menu` definitely exists. So why did the server reject it? In Flask, every route accepts `GET` by default, and rejects `POST` unless you explicitly list `methods=["GET", "POST"]`.',
       code: {
         lang: 'http',
         src: `POST /menu HTTP/1.1
@@ -273,7 +273,7 @@ The method is not allowed for the requested URL.`,
         lang: 'text',
         src: `https://example.com/login?username=ada&password=secret123`
       },
-      error: `(no error message — and that is the danger: the password sits in plain view in the address bar, browser history, and server logs)`,
+      error: `(no error message, and that is the danger: the password sits in plain view in the address bar, browser history, and server logs)`,
       fix: 'Always use `POST` for logins, sign-ups, and any private data so form fields travel inside the request body instead of the URL, and serve the page over `https://`.'
     }
   ],
