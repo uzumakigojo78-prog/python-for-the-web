@@ -599,7 +599,7 @@
 
     S('analogy', 'Picture it', L.analogy && `<div class="analogy"><span class="glyph" aria-hidden="true">${L.analogy.icon || '💡'}</span><div>${md(L.analogy.md || L.analogy)}</div></div>`);
     S('explain', 'The idea in plain English', md(L.explain) + (L.diagram ? diagram(L.diagram) : ''));
-    (L.sections || []).forEach((s, i) => S('more' + i, s.h, (s.md ? md(s.md) : '') + (s.tabs ? tabs(s.tabs, t => md(t.md)) : '') + (s.code ? codeBlock(s.code, { annotated: true }) + (isFlask(s.code) ? `<details class="hint"><summary>Run this step here (all its files are included)</summary>${window.FlaskLab.render(s.code, s.h)}</details>` : '') : '') + (s.diagram ? diagram(s.diagram) : '')));
+    (L.sections || []).forEach((s, i) => S('more' + i, s.h, (s.md ? md(s.md) : '') + (s.tabs ? tabs(s.tabs, t => md(t.md)) : '') + (s.code ? codeBlock(s.code, { annotated: true }) + (s.code.notes ? `<details class="hint"><summary>Show all the notes as a list</summary>${breakdown(s.code)}</details>` : '') + (isFlask(s.code) ? `<details class="hint"><summary>Run this step here (all its files are included)</summary>${window.FlaskLab.render(s.code, s.h)}</details>` : '') : '') + (s.diagram ? diagram(s.diagram) : '')));
     if (code) {
       S('code', 'The code', `<p>${isPy ? 'Here is the complete program.' : 'Here is the complete example.'} <strong>Hover over, click, or tab to a line</strong> to see what it does.</p>` + codeSection(L, code));
       S('breakdown', 'Line by line', `<p>What each line does, and why it needs to be there.</p>` + breakdown(code));

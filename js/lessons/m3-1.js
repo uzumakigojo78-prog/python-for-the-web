@@ -30,13 +30,13 @@ In Lesson 0.2 you saw three parts of a [[URL|url]]: scheme, domain, and path. A 
 
 \`\`\`text
 https://shop.example.com:5000/search?q=pizza&page=2#top-picks
-└─┬─┘   └───────┬──────┘ └─┬─┘└──┬──┘└──────┬─────┘└────┬────┘
+└─┬─┘   └──────┬───────┘└─┬─┘└──┬──┘└──────┬──────┘└───┬────┘
 scheme        domain      port  path   query string  fragment
 \`\`\`
 
 | Part | Example | What it tells the browser or server |
 |---|---|---|
-| **[[Scheme|scheme]]** | \`https\` | Which set of rules to speak. \`http\` sends readable text; \`https\` encrypts everything so nobody on the same Wi-Fi can spy on it. |
+| **[[Scheme|scheme]]** | \`https\` | Which set of rules to speak. \`http\` sends readable text; \`https\` encrypts the messages, so nobody on the same Wi-Fi can read them. |
 | **[[Domain|domain]]** | \`shop.example.com\` | Which server computer to contact. During development, you will often see \`127.0.0.1\` or \`localhost\`, which both mean "this very computer". |
 | **[[Port|port]]** | \`:5000\` | Which numbered "door" on that computer is listening. One computer can run many programs at once, so each gets a port number. Browsers hide the standard doors (\`:80\` for HTTP, \`:443\` for HTTPS), while Flask uses \`:5000\` by default. |
 | **[[Path|path]]** | \`/search\` | Which page or resource on that server you want. In Flask, each \`@app.route("/search")\` listens for a path. |
@@ -112,7 +112,7 @@ Here are the specific status codes you will meet most often as a Python web deve
 | \`200\` | OK | Normal success: the server found or built what you asked for. |
 | \`201\` | Created | A \`POST\` request successfully created a brand-new item (very common in APIs). |
 | \`301\` | Moved Permanently | A page moved forever to a new URL in the \`Location\` header. |
-| \`302\` | Found (Temporary Redirect) | A temporary **[[redirect]]**. Flask uses \`302\` after a form submission so refreshing the page does not resubmit the form! |
+| \`302\` | Found (Temporary Redirect) | A temporary **[[redirect]]**. Flask's \`redirect()\` sends \`302\` by default. In lesson 4.7 you will use it after a form submission, so that refreshing the page does not send the form again. |
 | \`400\` | Bad Request | The server could not understand the request (missing field or malformed data). |
 | \`401\` | Unauthorized | You must log in first—the server does not know who you are yet. |
 | \`403\` | Forbidden | The server knows who you are, and you do not have permission (for example, editing someone else's post). |
@@ -316,8 +316,8 @@ else:
         1: ['Imports `urlparse` and `parse_qs` from `urllib.parse`.', 'Gives the program both URL-splitting and query-parsing tools.'],
         3: ['Prompts the user for a URL and trims surrounding whitespace with `.strip()`.', 'Prevents accidental leading or trailing spaces from sneaking into the parsed URL.'],
         4: ['Splits the entered URL into its parts.', 'Stores `.scheme`, `.hostname`, `.port`, `.path`, `.query`, and `.fragment` in `parts`.'],
-        6: ['Chooses `"(default)"` when `parts.port` is `None`.', 'Most web URLs omit the port, so a friendly label is clearer than printing `None`.'],
-        7: ['Uses `"/"` if `parts.path` is empty.', 'A bare domain like `https://example.com` still requests the root path `/`.'],
+        6: ['Chooses `"(default)"` when `parts.port` is `None`.', 'Most web URLs omit the port, so a friendly label is clearer than printing `None`. This is a one-line `if`/`else`, called a conditional expression: `A if condition else B` gives `A` when the condition is true, and `B` otherwise.'],
+        7: ['Uses `"/"` if `parts.path` is empty.', 'A bare domain like `https://example.com` still requests the root path `/`. `x or y` gives `x`, unless `x` is empty; then it gives `y`. So an empty path becomes `"/"`.'],
         8: ['Uses `"(none)"` when there is no `#fragment`.', 'Keeps the report tidy when the URL has no bookmark fragment.'],
         10: ['Prints a header for the report.', 'Separates the input prompt from the breakdown below.'],
         11: ['Prints the scheme.', 'Shows whether HTTP or HTTPS was used.'],

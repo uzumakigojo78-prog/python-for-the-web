@@ -73,7 +73,7 @@ Every complete web page follows the same outer skeleton:
 
 Notice in the skeleton above that \`<title>\` sits inside \`<head>\`, and \`<head>\` and \`<body>\` sit inside \`<html>\`. Placing elements inside other elements is called **[[nesting]]**.
 
-There is one golden rule for nesting: **always close the innermost tag first**, like nested bowls.
+There is one golden rule for nesting: **always close the innermost tag first**, like nested bowls. (\`<strong>\` marks important text, and browsers show it in bold.)
 
 - Right: \`<p>Please read the <strong>rules</strong> carefully.</p>\`
 - Wrong: \`<p>Please read the <strong>rules</p> carefully.</strong>\`

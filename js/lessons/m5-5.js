@@ -216,13 +216,13 @@ A link such as \`<a href="/note/3/delete">Delete</a>\` sends a **GET** request. 
 - A **search engine** or a link-preview tool follows every link it can find, to see what is behind it.
 - Another website can put \`<img src="https://your-site/note/3/delete">\` in a page. The visitor's browser "loads the picture" and deletes the note.
 
-If deleting were a GET, any of these would delete your data, with nobody pressing anything. A POST is not sent by those things on their own. **Anything that changes data belongs to POST.** (Security basics, lesson [7.4](#/lesson/m7-4), returns to protecting forms.)
+If deleting were a GET, any of these would delete your data, with nobody pressing anything. A POST is not sent by those things on their own. (A hostile page can still send a POST with a hidden form. That attack is CSRF, from lesson 4.6, and it needs an extra defense.) **Anything that changes data belongs to POST.** (Security basics, lesson [7.4](#/lesson/m7-4), returns to protecting forms.)
 
 ### What the visitor sees if they try anyway
 
 If someone types \`/note/3/delete\` into the address bar, the browser sends a GET, and Flask answers \`405 METHOD NOT ALLOWED\`. That is the correct reaction: the address exists, but it does not accept that method. Nothing is deleted.
 
-Pressing the delete button twice, or pressing it in two tabs, sends two POSTs. The first one deletes the note. The second finds no note, and \`get_or_404\` answers \`404\`. Nothing breaks, and that is the other reason to use \`get_or_404\` here.
+Pressing the delete button twice, or pressing it in two tabs, sends two POSTs. The first one deletes the note. The second finds no note, and \`get_or_404\` answers \`404\`. Nothing breaks, and that is the other reason to use \`get_or_404\` here. (One exception: if you delete the newest note and then add another, SQLite can give the new note the same number, and the old button would delete it.)
 
 ### A detail in the code: save the title first
 
@@ -298,6 +298,8 @@ Work through the pages in this order, and watch the **server log** after each st
 127.0.0.1 - - [21/Dec/2026 11:02:52] "GET / HTTP/1.1" 200 -
 127.0.0.1 - - [21/Dec/2026 11:03:03] "GET /note/1/delete HTTP/1.1" 405 -
 \`\`\`
+
+(The \`GET /static/style.css\` lines are left out here.)
 
 - Every action that changes data (\`POST /add\`, \`POST /note/1/edit\`, \`POST /note/1/delete\`) answers \`302\`, and the **very next line** is the \`GET\` the browser makes after the redirect, with the same time.
 - The last line is somebody typing the delete address by hand: a \`GET\` gets \`405\`, and the note is safe.
@@ -791,6 +793,7 @@ GET /note/99  →  404 NOT FOUND`,
         file: 'app.py',
         src: `from flask import Flask, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
+from markupsafe import escape
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///links.db"
@@ -811,8 +814,10 @@ with app.app_context():
 @app.route("/")
 def index():
     notes = db.session.execute(db.select(Note)).scalars().all()
-    links = [f'<a href="/delete/{note.id}">Delete {note.title}</a>' for note in notes]
-    return "<br>".join(links) or "No notes"
+    page = ""
+    for note in notes:
+        page += f'<a href="/delete/{note.id}">Delete {escape(note.title)}</a><br>'
+    return page or "No notes"
 
 
 @app.route("/delete/<int:note_id>")
@@ -835,6 +840,7 @@ def delete_note(note_id):
         file: 'app.py',
         src: `from flask import Flask, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
+from markupsafe import escape
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///links.db"
@@ -855,8 +861,10 @@ with app.app_context():
 @app.route("/")
 def index():
     notes = db.session.execute(db.select(Note)).scalars().all()
-    forms = [f'<form method="post" action="/delete/{note.id}"><button>Delete {note.title}</button></form>' for note in notes]
-    return "".join(forms) or "No notes"
+    page = ""
+    for note in notes:
+        page += f'<form method="post" action="/delete/{note.id}"><button>Delete {escape(note.title)}</button></form>'
+    return page or "No notes"
 
 
 @app.route("/delete/<int:note_id>", methods=["POST"])
@@ -882,6 +890,7 @@ def delete_note(note_id):
         file: 'app.py',
         src: `from flask import Flask, redirect, request, url_for
 from flask_sqlalchemy import SQLAlchemy
+from markupsafe import escape
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///rename.db"
@@ -902,7 +911,7 @@ with app.app_context():
 @app.route("/note/<int:note_id>")
 def show_note(note_id):
     note = db.get_or_404(Note, note_id)
-    return note.title
+    return escape(note.title)
 
 
 @app.route("/note/<int:note_id>/rename", methods=["POST"])
@@ -923,6 +932,7 @@ def rename_note(note_id):
         file: 'app.py',
         src: `from flask import Flask, redirect, request, url_for
 from flask_sqlalchemy import SQLAlchemy
+from markupsafe import escape
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///rename.db"
@@ -943,7 +953,7 @@ with app.app_context():
 @app.route("/note/<int:note_id>")
 def show_note(note_id):
     note = db.get_or_404(Note, note_id)
-    return note.title
+    return escape(note.title)
 
 
 @app.route("/note/<int:note_id>/rename", methods=["POST"])
@@ -1696,7 +1706,7 @@ GET /bookmark/99/edit  →  404 NOT FOUND`
 2. **TODO 2.** Otherwise, set \`book.title\` and \`book.author\`, commit, flash \`"Book updated."\` in the category \`"success"\`, and redirect to the list. Remove the \`pass\` line.
 3. **TODO 3.** In \`delete_book()\`, load the book with \`db.get_or_404\`, delete it, commit, flash \`"Book deleted."\` in the category \`"info"\`, and redirect to the list.
 
-Press **Run app**. Edit a book (a green note), try to save it with an empty title (a red note, and you stay on the edit page), delete a book (a blue note), and check that \`/book/99/edit\` gives a 404.`,
+Press **Run app**. Edit a book (the page shows \`SUCCESS: Book updated.\`), try to save it with an empty title (\`ERROR: Please enter a title and an author.\`, and you stay on the edit page), delete a book (\`INFO: Book deleted.\`), and check that \`/book/99/edit\` gives a 404.`,
     starter: {
       lang: 'python',
       flask: true,
@@ -1800,8 +1810,8 @@ if __name__ == "__main__":
 
 <h2>Add a book</h2>
 <form method="post" action="{{ url_for('add_book') }}">
-  <input type="text" name="title" placeholder="Title">
-  <input type="text" name="author" placeholder="Author">
+  <label for="title">Title</label> <input type="text" id="title" name="title">
+  <label for="author">Author</label> <input type="text" id="author" name="author">
   <button type="submit">Add</button>
 </form>
 {% endblock %}
@@ -1812,8 +1822,8 @@ if __name__ == "__main__":
 <h1>Edit book</h1>
 
 <form method="post" action="{{ url_for('edit_book', book_id=book.id) }}">
-  <input type="text" name="title" value="{{ book.title }}">
-  <input type="text" name="author" value="{{ book.author }}">
+  <label for="title">Title</label> <input type="text" id="title" name="title" value="{{ book.title }}">
+  <label for="author">Author</label> <input type="text" id="author" name="author" value="{{ book.author }}">
   <button type="submit">Save changes</button>
 </form>
 
@@ -1944,8 +1954,8 @@ if __name__ == "__main__":
 
 <h2>Add a book</h2>
 <form method="post" action="{{ url_for('add_book') }}">
-  <input type="text" name="title" placeholder="Title">
-  <input type="text" name="author" placeholder="Author">
+  <label for="title">Title</label> <input type="text" id="title" name="title">
+  <label for="author">Author</label> <input type="text" id="author" name="author">
   <button type="submit">Add</button>
 </form>
 {% endblock %}
@@ -1956,8 +1966,8 @@ if __name__ == "__main__":
 <h1>Edit book</h1>
 
 <form method="post" action="{{ url_for('edit_book', book_id=book.id) }}">
-  <input type="text" name="title" value="{{ book.title }}">
-  <input type="text" name="author" value="{{ book.author }}">
+  <label for="title">Title</label> <input type="text" id="title" name="title" value="{{ book.title }}">
+  <label for="author">Author</label> <input type="text" id="author" name="author" value="{{ book.author }}">
   <button type="submit">Save changes</button>
 </form>
 
@@ -2007,7 +2017,7 @@ GET /book/99/edit  →  404 NOT FOUND`
         ['GET, because deleting is a kind of reading', 'No. GET is a safe method: it must never change data. Browsers, search engines, and link previews load GET addresses without anyone deciding to.'],
         ['DELETE, because the action is named delete', 'Browser forms cannot send a `DELETE` request: the `method` of a form is only `get` or `post`. APIs can use `DELETE`, but a form cannot.'],
         ['POST, because anything that changes data must not be a GET', 'Yes. A form with `method="post"` and a button keeps robots and prefetching from deleting anything. The route should list `methods=["POST"]`.'],
-        ['Either one, because they do the same thing', 'They do not. A GET link can be triggered by prefetching, crawlers, and other websites. A POST needs a deliberate form submit.']
+        ['Either one, because they do the same thing', 'They do not. A GET link can be triggered by prefetching, crawlers, and image tags on other websites. Those never send a POST.']
       ]
     },
     {

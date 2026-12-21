@@ -253,7 +253,7 @@ The live editor below runs \`tip.js\` against this small HTML page in the previe
 </section>
 \`\`\`
 
-Edit the JavaScript on the left, click **Calculate tip** in the preview, and watch both the result paragraph and the Console panel underneath update.`
+Edit the JavaScript in the editor, click **Calculate tip** in the preview below it, and watch both the result paragraph and the Console panel underneath update.`
     }
   ],
   code: {

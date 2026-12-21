@@ -235,7 +235,7 @@ DELETE FROM tasks WHERE id = 2;
 The result is \`DELETE: 1 row changed\`.
 
 :::warn Without WHERE, every row is affected
-\`DELETE FROM tasks;\` has no condition, so it deletes **every row** of the table. \`UPDATE tasks SET done = 1;\` with no \`WHERE\` changes **every row**. SQL does not ask "are you sure?". On a real database, there is no undo button.
+\`DELETE FROM tasks;\` has no condition, so it deletes **every row** of the table. \`UPDATE tasks SET done = 1;\` with no \`WHERE\` changes **every row**. SQL does not ask "are you sure?". Once the change is committed (lesson 5.3), there is no undo button.
 
 A good habit: before you run an \`UPDATE\` or \`DELETE\`, write the same \`WHERE\` in a \`SELECT\` first, such as \`SELECT * FROM tasks WHERE done = 1;\`. Check that those are exactly the rows you mean to change. Then replace \`SELECT *\` with \`DELETE\`, and keep the \`WHERE\` part exactly as it was.
 :::`
@@ -513,7 +513,7 @@ reading-list/
 └── reading.sql        <- the whole script, saved as a text file
 \`\`\`
 
-The project is one file of SQL. You do not need to save it to run it: the practice box below the code runs it for you. In lesson [5.3](#/lesson/m5-3) you will run SQL files from Python on your own computer.
+The project is one file of SQL. You do not need to save it to run it: the practice box below the code runs it for you. In lesson [5.3](#/lesson/m5-3) you will run SQL from Python on your own computer.
 
 **Try this.** Run it, then change the ratings, add a book, or change the \`DELETE\` condition. Predict the result before you press **Run SQL**.`,
     code: {
@@ -720,7 +720,7 @@ id | title              | year | watched | rating
         ['All 200 rows are deleted, and SQLite prints `DELETE: 200 rows changed` without asking', 'Yes. Without `WHERE`, the statement applies to every row. That is why you check the "rows changed" number, and why you test the `WHERE` in a `SELECT` first.'],
         ['SQLite shows an error and deletes nothing', 'No. The statement is valid SQL, so it runs.'],
         ['Only the first row is deleted', 'No. `DELETE` has no "first row" rule. It removes every row that matches, and with no condition, all rows match.'],
-        ['SQLite asks "Are you sure?"', 'No. SQL never asks. There is no confirmation and no undo.']
+        ['SQLite asks "Are you sure?"', 'No. SQL never asks. There is no confirmation, and once the change is saved there is no undo.']
       ]
     },
     {

@@ -138,8 +138,8 @@ def _lab_request(method, path, data, body=None, headers=None):
   // Script injected into every rendered page: links and forms are sent back to the lab
   // instead of leaving the frame, so the learner's own app handles them.
   const BRIDGE = `<script>(function(){function go(m,u,d){parent.postMessage({flasklab:1,method:m,url:u,data:d},'*')}
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^(https?:)?\\/\\//.test(h)||/^mailto:/.test(h)){e.preventDefault();return}if(h.charAt(0)==='#')return;e.preventDefault();go('GET',h)});
-document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,m=(f.getAttribute('method')||'GET').toUpperCase(),u=f.getAttribute('action')||'',d={};new FormData(f).forEach(function(v,k){d[k]=String(v)});if(e.submitter&&e.submitter.name)d[e.submitter.name]=e.submitter.value||'';go(m,u,d)});
+document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^(https?:)?\\/\\//.test(h)||/^mailto:/.test(h)){e.preventDefault();return}if(h.charAt(0)==='#')return;e.preventDefault();go('GET',h)});
+document.addEventListener('submit',function(e){if(e.defaultPrevented)return;e.preventDefault();var f=e.target,m=(f.getAttribute('method')||'GET').toUpperCase(),u=f.getAttribute('action')||'',d={};new FormData(f).forEach(function(v,k){d[k]=String(v)});if(e.submitter&&e.submitter.name)d[e.submitter.name]=e.submitter.value||'';go(m,u,d)});
 var n=0,wait={};
 window.fetch=function(u,o){o=o||{};u=String(u&&u.url||u);if(/^(https?:)?\\/\\//.test(u)&&!/^http:\\/\\/(127\\.0\\.0\\.1|localhost):5000\\//.test(u))return Promise.reject(new TypeError('Failed to fetch (the practice area can only reach your own app)'));
 var h={};new Headers(o.headers||{}).forEach(function(v,k){h[k]=v});var i=++n;return new Promise(function(ok){wait[i]=ok;parent.postMessage({flasklab:1,fetchId:i,method:(o.method||'GET').toUpperCase(),url:u,headers:h,body:o.body==null?null:String(o.body)},'*')})};

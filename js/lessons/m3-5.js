@@ -383,7 +383,7 @@ print(data["name"])`
   ],
   project: {
     title: 'A to-do list that remembers',
-    md: `Every program you have written so far forgets everything when it ends. This to-do list saves your tasks to a file called \`todos.json\`, so the next time you run it, your list is still there.
+    md: `Most programs you have written so far forget everything when they end (the journal in lesson 2.9 was an exception). This to-do list saves your tasks to a file called \`todos.json\`, so the next time you run it, your list is still there.
 
 ### Plan: features first
 

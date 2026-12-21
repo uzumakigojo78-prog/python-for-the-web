@@ -33,7 +33,7 @@ Object.assign(window.GLOSSARY, {
   },
   'db.session': {
     term: 'db.session',
-    def: 'Your working area for talking to the database during a request. You add objects to it, change or delete them, and nothing reaches the database until you call db.session.commit(). Anything never committed is thrown away at the end of the request.',
+    def: 'Your working area for talking to the database during a request. You add objects to it, change or delete them, and nothing is saved for good until you call db.session.commit(). Anything never committed is thrown away at the end of the request.',
     where: 'm5-4'
   },
   'get_or_404': {

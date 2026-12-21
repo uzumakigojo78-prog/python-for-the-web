@@ -297,7 +297,7 @@ class Task(db.Model):
 
 There are **two kinds of attribute** here, and they do different jobs:
 
-1. **\`project_id\`** is a real column. \`db.ForeignKey("project.id")\` says: "this number must be the \`id\` of a row in the \`project\` table." The text is the **table name** (lower case) and the column name, not the class name. It lives in the "many" side, \`Task\`, because each task points to one project.
+1. **\`project_id\`** is a real column. \`db.ForeignKey("project.id")\` says: "this number is meant to be the \`id\` of a row in the \`project\` table." SQLite does not check this by default (lesson 5.3), and Flask-SQLAlchemy does not switch the check on, so a wrong number is saved without an error. Giving the object, \`project=personal\`, avoids wrong numbers. The text is the **table name** (lower case) and the column name, not the class name. It lives in the "many" side, \`Task\`, because each task points to one project.
 2. **\`tasks\`** and **\`project\`** are **relationships**. They are *not* columns. They are Python conveniences. \`project.tasks\` gives the list of that project's tasks. \`task.project\` gives the project object of a task.
 
 \`back_populates\` ties the two relationships together. The one on \`Project\` says \`back_populates="project"\` (the name of the matching attribute on \`Task\`) and the one on \`Task\` says \`back_populates="tasks"\`. When you change one side, the other side follows.
@@ -386,6 +386,8 @@ The first time the app starts, it adds three sample tasks. On later starts it se
 127.0.0.1 - - [21/Dec/2026 11:02:20] "GET /open HTTP/1.1" 200 -
 127.0.0.1 - - [21/Dec/2026 11:02:31] "GET /project/99 HTTP/1.1" 404 -
 \`\`\`
+
+(The \`GET /static/style.css\` lines are left out here.)
 
 - \`flask --app app run --debug\` starts the app in \`app.py\` with debug mode on (lesson [4.2](#/lesson/m4-2)).
 - After the first start, look in your project folder: a new \`instance\` folder holds \`todo.db\`.
@@ -567,7 +569,7 @@ small {
       17: ['The primary key of the task table.', 'Every model has its own, starting at 1.'],
       18: ['The title, up to 100 characters, required.', 'Saving a task without a title fails with `NOT NULL constraint failed`.'],
       19: ['A true-or-false column that starts as `False` and may not be empty.', '`default=False` is used when you do not give a value.'],
-      20: ['The **foreign key**: a whole number that must match the `id` of a row in the `project` table.', '`"project.id"` is the table name, a dot, and the column name. It is a real column in the task table.'],
+      20: ['The **foreign key**: a whole number that holds the `id` of a row in the `project` table.', '`"project.id"` is the table name, a dot, and the column name. It is a real column in the task table.'],
       21: ['The other half of the relationship: `task.project` is the project object this task belongs to.', 'It matches `tasks` on `Project`. You never type a number for it.'],
       24: ['Opens an **application context** for the app.', 'Code outside a request needs one before it can touch the database. Without it you get `Working outside of application context`.'],
       25: ['Creates every table that does not exist yet.', 'The models above must already be defined. Existing tables are left alone.'],
@@ -1019,6 +1021,7 @@ def add():
         file: 'app.py',
         src: `from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+from markupsafe import escape
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///single.db"
@@ -1039,7 +1042,7 @@ with app.app_context():
 @app.route("/task/<int:task_id>")
 def show_task(task_id):
     task = db.get_or_404(Task, task_id)
-    return task.title`,
+    return escape(task.title)`,
         requests: [
           { method: 'GET', path: '/task/1', expect: { status: 200, contains: 'Buy milk' } },
           { method: 'GET', path: '/task/2', expect: { status: 404 } }
@@ -1051,8 +1054,9 @@ def show_task(task_id):
         lang: 'python',
         flask: true,
         file: 'app.py',
-        src: `from flask import Flask
+        src: `from flask import Flask, url_for
 from flask_sqlalchemy import SQLAlchemy
+from markupsafe import escape
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///single.db"
@@ -1073,14 +1077,17 @@ with app.app_context():
 @app.route("/")
 def index():
     tasks = db.session.execute(db.select(Task)).scalars().all()
-    links = [f'<a href="/task/{task.id}">{task.title}</a>' for task in tasks]
-    return "<br>".join(links)
+    page = ""
+    for task in tasks:
+        link = url_for("show_task", task_id=task.id)
+        page += f'<a href="{link}">{escape(task.title)}</a><br>'
+    return page
 
 
 @app.route("/task/<int:task_id>")
 def show_task(task_id):
     task = db.get_or_404(Task, task_id)
-    return task.title`,
+    return escape(task.title)`,
         requests: [
           { method: 'GET', path: '/', expect: { status: 200, contains: '/task/1' } },
           { method: 'GET', path: '/task/1', expect: { status: 200, contains: 'Buy milk' } }
@@ -1610,7 +1617,7 @@ GET /product/99  →  404 NOT FOUND`
       answer: 1,
       options: [
         ['The title is too short', 'A short title does not cause this. A rule that is broken, such as `nullable=False`, raises an error.'],
-        ['`db.session.commit()` was never called, so the task was thrown away at the end of the request', 'Yes. `add` only puts the object in the session (the cart). Without a commit, nothing reaches the database, and Flask-SQLAlchemy empties the session without a warning.'],
+        ['`db.session.commit()` was never called, so the task was thrown away at the end of the request', 'Yes. `add` only puts the object in the session (the cart). Without a commit, nothing is saved for good, and Flask-SQLAlchemy empties the session without a warning.'],
         ['`db.create_all()` was called twice', 'Calling `create_all()` more than once is safe. It only creates tables that are missing.'],
         ['The `instance` folder is full', 'Folders do not fill up like this. Nothing in the symptom points to a storage problem.']
       ]

@@ -160,9 +160,9 @@ These rules apply only when the window is 600 pixels wide or narrower. On a lapt
 
 - **Elements** shows the page's HTML tree. Click an element to select it.
 - **Styles** lists the rules matching that element, strongest first. Losing and misspelled declarations are crossed out. You can untick or edit them live to test an idea.
-- **Console** shows errors, such as a **404** for a stylesheet with the wrong path.
+- **Console** shows errors, such as a **404** (or \`ERR_FILE_NOT_FOUND\` when you opened the page from your own disk) for a stylesheet with the wrong path.
 
-If a saved change does not appear, refresh with \`Ctrl+F5\` to bypass the browser's cache.`
+If a saved change does not appear, refresh with \`Ctrl+F5\` (\`Cmd+Shift+R\` in Chrome or Firefox on a Mac) to bypass the browser's cache.`
     }
   ],
   code: {
@@ -270,8 +270,8 @@ h2 {
       3: ['Starts a rule whose selector is `body`.', '`body` is the element that holds everything visible on the page, so its font and text color are inherited by most elements inside it.'],
       4: ['Sets the font to Georgia, with Times New Roman and then any serif font as fallbacks.', 'A font list tries each name from left to right. The generic `serif` at the end always matches something on any computer.'],
       5: ['Sets the text color to the dark brown hex value #2d2a26.', 'Dark brown is softer than pure black, and paragraphs inside the body inherit it.'],
-      6: ['Paints the page background a warm cream color.', 'Background color is not inherited, so setting it on body fills the whole page canvas.'],
-      7: ['Removes the browser default 8px margin around the body.', 'That default margin would leave a white frame around the page. `0` lets the header touch the edges.'],
+      6: ['Paints the page background a warm cream color.', 'The browser extends the body\'s background color over the whole page, including the area outside the body\'s own box.'],
+      7: ['Removes the browser default 8px margin around the body.', 'That default margin would leave a cream gap around the dark header. `0` lets the header touch the edges.'],
       8: ['Sets the line height to 1.5 times the font size.', 'Extra space between lines makes paragraphs easier to read.'],
       9: ['Closes the `body` rule.', 'Every opening curly brace needs a matching closing brace.'],
       11: ['Selects every element whose class attribute includes `site-header`.', 'The dot means class. The `<header class="site-header">` element matches this rule.'],
@@ -346,7 +346,7 @@ h2 {
 10. **It watches the window width.** Above 600px the media query is ignored. At 600px or narrower, the header becomes a column with its items left-aligned, and the cards wrap into one column as space runs out. Widen the window and the earlier layout returns.`,
   output: `The preview shows a finished café page. A deep brown header bar spans the top: "Sunny Café" in white serif text at 24px on the left, and three light orange links (Menu, Our story, Visit) in a row on the right. Below, on a cream background, a centered intro line reads "Fresh coffee and warm bread, made every morning on Maple Street." Under it sit two white cards side by side with a 20px gap, 20px of inner padding, rounded corners, and a thin tan border. Each has a warm brown heading ("Espresso" and "Morning bun") and one paragraph of dark brown text.
 
-On a screen 600px wide or narrower (a phone, or a browser window you drag narrow after opening your own copy of the page), the header stacks, with the navigation under the title, and the cards fold into one column. The preview here is wider than that, so you see the desktop layout.
+On a screen 600px wide or narrower (a phone, or a browser window you drag narrow after opening your own copy of the page), the header stacks, with the navigation under the title, and the cards fold into one column. On a computer, the preview here is wider than that, so you see the desktop layout.
 
 CSS prints nothing to a console, so a console panel would stay empty. To explore, open your own copy in a browser and use DevTools: click the Morning bun heading and see the blue \`h2\` color crossed out because \`.card h2\` wins.`,
   mistakes: [
@@ -422,7 +422,7 @@ CSS prints nothing to a console, so a console panel would stay empty. To explore
       code: { lang: 'html', src: `<head>
   <link rel="stylesheet" href="styles/style.css">
 </head>` },
-      error: `(no error message on the page itself: the page appears in plain black serif text on white, with none of the styles. DevTools Console shows: Failed to load resource: the server responded with a status of 404 (Not Found) for styles/style.css.)`,
+      error: `(no error message on the page itself: the page appears in plain black serif text on white, with none of the styles. DevTools Console shows: Failed to load resource: the server responded with a status of 404 (Not Found) for styles/style.css. If you opened the page from your own disk, it says: Failed to load resource: net::ERR_FILE_NOT_FOUND.)`,
       fix: 'The `href` path is relative to the HTML file. If the stylesheet is in the same folder, write `href="style.css"`. In Module 4, Flask serves it from the static folder as `/static/style.css`.',
       fixed: { lang: 'html', src: `<head>
   <link rel="stylesheet" href="style.css">
@@ -561,7 +561,7 @@ body {
         4: ['Sets a clean sans-serif system font.', '`system-ui` uses the visitor operating system\'s own interface font, so the card feels native everywhere and loads instantly.'],
         5: ['Paints the page background a soft gray-blue.', 'A cool background makes the white card stand out.'],
         6: ['Sets the default text color to a dark slate.', 'Paragraphs and headings inherit this readable dark color.'],
-        7: ['Removes the body default margin.', 'Without this, a white strip would show around the gray-blue background.'],
+        7: ['Removes the body default margin.', 'Without this, the browser\'s default 8px margin would add extra space around the page content.'],
         8: ['Closes the `body` rule.', 'The page defaults are complete.'],
         10: ['Selects the `<main class="page">` wrapper.', 'This wrapper is the flex container that centers the card.'],
         11: ['Turns the wrapper into a flex container.', 'Its single child, the card, can now be aligned along the flex axis.'],
@@ -652,7 +652,7 @@ Edit the CSS so that:
 4. **\`.dish\`:** \`margin: 0 0 10px\`, \`padding: 12px 16px\`, \`8px\` rounded corners, and \`#ffedd5\` background.
 5. **\`.sold-out\`:** gray text \`#9ca3af\` and a line through it with \`text-decoration: line-through\`.
 
-The last paragraph has two classes, \`dish sold-out\`, so both rules match it. Both selectors are single classes of equal specificity, so the later one wins a shared property.`,
+The last paragraph has two classes, \`dish sold-out\`, so both rules match it. Both selectors are single classes of equal specificity, so the later one wins a shared property. (Here they share no property, so both apply in full.)`,
     starter: {
       lang: 'css',
       preview: true,
@@ -687,7 +687,7 @@ body {
     hints: [
       'For `.menu`, use `margin: 40px auto;` to center the box, and `max-width: 480px;` to stop it stretching across the preview.',
       'Use `border-radius: 8px;` on `.dish`. For the sold-out dish, `text-decoration: line-through;` draws the line and `color: #9ca3af;` makes it gray.',
-      'The last dish keeps its pale orange box from `.dish` and gets gray struck-through text from `.sold-out`, because `.sold-out` comes later.'
+      'The last dish keeps its pale orange box from `.dish` and gets gray struck-through text from `.sold-out`, because both rules match it and they set different properties.'
     ],
     solution: {
       lang: 'css',
@@ -732,7 +732,7 @@ body {
     },
     solutionMd: `Each rule matches one step. \`body\` gives the page a warm cream background, a clean sans-serif font, and no default margin. \`.menu\` caps the width at 480px with \`margin: 40px auto\` to center it; its \`24px\` padding sits inside the white box, and \`border-radius: 12px\` rounds the corners. \`.menu h2\` removes the heading's default top margin and colors it burnt orange.
 
-\`.dish\` removes the top margin, adds 10px below each dish, and turns each line into a rounded pale orange strip. The last paragraph has both classes, so it gets its box from \`.dish\` and gray crossed-out text from \`.sold-out\`. Both selectors are single classes of equal specificity, so the later \`.sold-out\` wins the color conflict.`,
+\`.dish\` removes the top margin, adds 10px below each dish, and turns each line into a rounded pale orange strip. The last paragraph has both classes, so it gets its box from \`.dish\` and gray crossed-out text from \`.sold-out\`. The two rules set different properties, so there is no conflict. The gray replaces the dark text color inherited from \`body\`, because a direct rule beats an inherited value.`,
     output: `The preview shows a white, rounded menu box centered on a warm cream page. A burnt orange heading reads "Weekend menu". Below it are three pale orange rounded strips: "Lemon pancakes — $7" and "Berry waffles — $8" in dark text, and "Maple oats — $5" in gray with a line through it.`
   },
   quiz: [
