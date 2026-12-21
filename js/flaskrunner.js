@@ -256,6 +256,9 @@ addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d
         }
         if (hashReady) await hashReady;
         status.textContent = 'Starting your app…';
+        // Let the browser finish clearing the old page (and paint the status text) before the new page is set.
+        // Without this pause the second app started on a lesson page can stay blank.
+        await new Promise(r => setTimeout(r, 50));
         const out = [];
         py.setStdout({ batched: t => out.push([t + '\n', '']) });
         py.setStderr({ batched: t => out.push([t + '\n', 'err']) });
