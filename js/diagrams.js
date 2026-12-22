@@ -39,7 +39,7 @@
 
   D['roadmap'] = () => ({
     alt: 'Diagram: a path of five stages from setup to Python basics to web basics to Flask and databases to deployed projects.',
-    caption: 'Each stage builds on the one before it. By the end you will have three real apps online.',
+    caption: 'Each stage builds on the one before it. By the end you will have built three complete apps and put a small app online.',
     svg: `<svg viewBox="0 0 760 150" role="img" aria-label="Learning path">${arrowDefs('rm-a')}
       ${[['Setup', 'Modules 0–1'], ['Python', 'Module 2'], ['The web', 'Module 3'], ['Flask + data', 'Modules 4–5'], ['Real apps', 'Modules 6–8']].map((s, i) => {
         const x = 15 + i * 150;

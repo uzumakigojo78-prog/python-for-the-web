@@ -401,7 +401,7 @@ You do not start with the dinner. First you set up your kitchen (install tools).
 
 Each step uses everything before it. That is why the order matters, and why it is fine to go slowly.`
   },
-  explain: `Here is the whole journey. Each module is a set of short lessons, and each lesson takes 10 to 40 minutes.
+  explain: `Here is the whole journey. Each module is a set of lessons. The early ones take 10 to 40 minutes. The later ones, where you build complete apps, take an hour or more, and you can spread them over several days.
 
 | Module | What you learn | What you can do afterwards |
 |---|---|---|
@@ -421,7 +421,7 @@ Each step uses everything before it. That is why the order matters, and why it i
 2. **A blog with user accounts.** People can sign up, log in, and write posts, and only edit their own. You will learn password hashing (storing passwords safely) and sessions (remembering who is logged in).
 3. **A REST API plus a page that uses it.** An [[API|api]] is a web service that answers with data ([[JSON|json]]) instead of pages. You will build one, then a page whose JavaScript fetches data from it.
 
-Then you will **[[deploy]]** them: put them on a real server so anyone with the link can use them.
+Then comes Module 7: you test your work, make it safe, and learn to **[[deploy]]**, which means putting an app on a real server so that anyone with the link can use it. You practice that with two small apps that are safe to show to everybody. After that you can decide which of your own apps should go online.
 
 :::tip A realistic pace
 Thirty to sixty minutes a day, most days, beats a six-hour marathon once a week. Your brain builds understanding while you rest. Expect Module 2 to take the longest: it is the foundation for everything else.
@@ -494,7 +494,7 @@ An app I want to build:  ____` },
     ],
     solution: { lang: 'text', src: `Why I'm learning:  I want to build a website for my running club.
 When I'll study:   Mon/Wed/Sat, 45 minutes each time
-An app I want to build:  A club page where members log their weekly kilometres
+An app I want to build:  A club page where members log their weekly kilometers
                          and see a leaderboard.` },
     solutionMd: 'Any honest answer is a good answer. This example app uses ideas from every module: pages (Flask), a form to log runs, a database to store them, user accounts, and deployment so members can visit it. You will have all of those skills by the end.'
   },
