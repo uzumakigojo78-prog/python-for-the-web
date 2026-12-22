@@ -700,7 +700,7 @@ Wherever you see \`YOUR-USERNAME\`, type your own PythonAnywhere username. Offic
 3. Pick a username **carefully**: it becomes part of your public address, \`YOUR-USERNAME.pythonanywhere.com\`. Do not use your full name if you do not want it there.
 4. Use a new password that you use nowhere else, and confirm your email address if the site asks you to.
 
-You must be at least 13 years old, and the terms ask for the legal age to make a contract. If you are not an adult yet, ask a parent or guardian first. This is true for every host. There is also a European version of the site, \`eu.pythonanywhere.com\`. If you use it, your address ends in \`.eu.pythonanywhere.com\`.
+You must be at least 13 years old, and the terms ask for the legal age to make a contract. If you are not an adult yet, ask a parent or guardian first. Other hosts have rules like this, too. There is also a European version of the site, \`eu.pythonanywhere.com\`. If you use it, your address ends in \`.eu.pythonanywhere.com\`.
 
 ### Step 2: open a terminal on the server
 
