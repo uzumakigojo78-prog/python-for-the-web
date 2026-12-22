@@ -13,7 +13,7 @@ Object.assign(window.GLOSSARY, {
   },
   'wireframe': {
     term: 'Wireframe',
-    def: 'A rough sketch of a page, on paper or in plain text, that shows where things go. It has no colours and no real content. You use it to decide what a page needs before you write the HTML.',
+    def: 'A rough sketch of a page, on paper or in plain text, that shows where things go. It has no colors and no real content. You use it to decide what a page needs before you write the HTML.',
     where: 'm6-1'
   },
   'incremental development': {

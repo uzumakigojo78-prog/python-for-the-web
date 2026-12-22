@@ -605,12 +605,12 @@ h1 {
       8: ["Creates the `db` object.", "Models, queries and the session all hang off it."],
       11: ["The model `User`, in the table `user`.", "One object of this class is one person with an account."],
       12: ["The primary key.", "The database numbers the users 1, 2, 3. The session stores this number."],
-      13: ["The username: up to 30 characters, required, and **unique**.", "`unique=True` makes the database refuse two users with the same name. It is the last line of defence. The route also checks first, to give a friendly message."],
+      13: ["The username: up to 30 characters, required, and **unique**.", "`unique=True` makes the database refuse two users with the same name. It is the last line of defense. The route also checks first, to give a friendly message."],
       14: ["The column for the password hash: up to 255 characters, required.", "A scrypt hash is 162 characters long, so a short column would not fit. The column is named `password_hash` so that nobody mistakes it for the password."],
       15: ["`user.posts` is the list of this user's posts.", "Not a column: a Python-only link (lesson 5.4). It matches `author` on `Post`."],
       18: ["The model `Post`, in the table `post`.", "The \"many\" side: many posts belong to one user."],
       19: ["The primary key.", "It goes into the address `/post/<id>`."],
-      20: ["The title: up to 100 characters, required.", "`nullable=False` is the last line of defence. The routes check first."],
+      20: ["The title: up to 100 characters, required.", "`nullable=False` is the last line of defense. The routes check first."],
       21: ["The text of the post, of any length.", "`db.Text` has no length limit in the database. The route sets its own limit."],
       22: ["The **foreign key**: the `id` of the user who wrote the post.", "This real column is the link. It is stored in the \"many\" table, so each post knows its one author."],
       23: ["`post.author` is the `User` object who wrote the post.", "Matches `posts` on `User`. The templates print `post.author.username`."],
@@ -670,7 +670,7 @@ Four details are easy to miss:
 1. The password is read as typed, with **no \`.strip()\`**. Spaces may be part of a password.
 2. When the form is shown again after a problem, the app sends back the **username** only. The password boxes come back **empty**, and the template has no \`value=\` on them. The visitor types the password again, and it is never put back into a page.
 3. The password input is \`type="password"\`, so the browser shows dots instead of letters.
-4. The column is \`unique=True\`, **and** the code checks first. The check gives a friendly message. The column is the last line of defence: if two people register the same name at the very same moment, the second save would raise an error. A real site would catch it. This one keeps the code short.
+4. The column is \`unique=True\`, **and** the code checks first. The check gives a friendly message. The column is the last line of defense: if two people register the same name at the very same moment, the second save would raise an error. A real site would catch it. This one keeps the code short.
 
 The line that matters most is this one:
 
@@ -2851,7 +2851,7 @@ The finished \`app.py\` is the main code of this lesson. It comes right after th
 
 | Missing | Why it matters | Where you will learn it |
 |---|---|---|
-| **CSRF protection** | another website could make a logged-in browser send a POST to your app. The usual defence is a secret token in every form | lesson [7.4](#/lesson/m7-4) (Security basics) |
+| **CSRF protection** | another website could make a logged-in browser send a POST to your app. The usual defense is a secret token in every form | lesson [7.4](#/lesson/m7-4) (Security basics) |
 | **HTTPS** | without it, the password and the cookie travel across the network as readable text | lesson [7.5](#/lesson/m7-5) (Deploying) |
 | **A real \`SECRET_KEY\`** | with the placeholder, anybody can forge a login cookie | lesson 7.5 |
 | **A limit on login tries** | a script could try thousands of passwords on the login form | beyond this course (look up "rate limiting") |
@@ -3443,12 +3443,12 @@ button.small {
       11: ["Creates the `db` object.", "Models, queries and the session all hang off it."],
       14: ["The model `User`, in the table `user`.", "One object of this class is one person with an account."],
       15: ["The primary key.", "The database numbers the users 1, 2, 3. The session stores this number."],
-      16: ["The username: up to 30 characters, required, and **unique**.", "`unique=True` makes the database refuse two users with the same name. It is the last line of defence. The route also checks first, to give a friendly message."],
+      16: ["The username: up to 30 characters, required, and **unique**.", "`unique=True` makes the database refuse two users with the same name. It is the last line of defense. The route also checks first, to give a friendly message."],
       17: ["The column for the password hash: up to 255 characters, required.", "A scrypt hash is 162 characters long, so a short column would not fit. The column is named `password_hash` so that nobody mistakes it for the password."],
       18: ["`user.posts` is the list of this user's posts.", "Not a column: a Python-only link (lesson 5.4). It matches `author` on `Post`."],
       21: ["The model `Post`, in the table `post`.", "The \"many\" side: many posts belong to one user."],
       22: ["The primary key.", "It goes into the address `/post/<id>`."],
-      23: ["The title: up to 100 characters, required.", "`nullable=False` is the last line of defence. The routes check first."],
+      23: ["The title: up to 100 characters, required.", "`nullable=False` is the last line of defense. The routes check first."],
       24: ["The text of the post, of any length.", "`db.Text` has no length limit in the database. The route sets its own limit."],
       25: ["The **foreign key**: the `id` of the user who wrote the post.", "This real column is the link. It is stored in the \"many\" table, so each post knows its one author."],
       26: ["`post.author` is the `User` object who wrote the post.", "Matches `posts` on `User`. The templates print `post.author.username`."],

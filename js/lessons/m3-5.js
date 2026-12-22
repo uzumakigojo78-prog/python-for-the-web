@@ -79,7 +79,7 @@ Python lets you use single quotes, trailing commas, and comments. JSON allows no
 | \`true\` / \`false\` | \`True\` / \`False\` | \`true\` → \`True\` |
 | \`null\` | \`None\` | \`null\` → \`None\` |
 
-Notice the small spelling changes: lowercase \`true\` becomes \`True\` with a capital T, and \`null\` becomes \`None\`. Python handles all of this for you; you only need to recognise the pairs when you read JSON.
+Notice the small spelling changes: lowercase \`true\` becomes \`True\` with a capital T, and \`null\` becomes \`None\`. Python handles all of this for you; you only need to recognize the pairs when you read JSON.
 
 :::note Some Python types have no JSON partner
 JSON has no tuple, no [[set]], and no way to store your own [[class]] objects. A tuple is quietly written as a JSON array (and comes back as a list). A set causes an error, which you will see in the common mistakes below.

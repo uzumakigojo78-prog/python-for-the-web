@@ -313,7 +313,7 @@ li.done .title {
 }
 \`\`\`
 
-\`ul.tasks\` removes the bullets, and \`li.done .title\` crosses out and greys the text of a done task. (\`.title\` is the class of the \`<span>\` in \`index.html\`.) The page needs no more than this for now.
+\`ul.tasks\` removes the bullets, and \`li.done .title\` crosses out and grays the text of a done task. (\`.title\` is the class of the \`<span>\` in \`index.html\`.) The page needs no more than this for now.
 
 ### Run it
 
@@ -337,7 +337,7 @@ Open \`http://127.0.0.1:5000\` in your browser. Stop the server with **Ctrl+C**.
 
 ### Check that it works
 
-1. You see the heading **My tasks** and three tasks: "Buy milk", "Read lesson 6.1" (greyed and crossed out), and "Call grandma".
+1. You see the heading **My tasks** and three tasks: "Buy milk", "Read lesson 6.1" (grayed and crossed out), and "Call grandma".
 2. Change \`"Buy milk"\` in \`app.py\` to something else, and save. Reload the page. With \`--debug\`, the server restarted by itself, and the new text is there.
 3. In the terminal, you see a log line for each page load, such as \`"GET / HTTP/1.1" 200 -\`.
 

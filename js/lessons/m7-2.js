@@ -831,7 +831,7 @@ Forms are full of them, because visitors can type anything. This function turns 
 \`\`\`python
 ${QTY}\`\`\`
 
-For bad input, the **right** behaviour of this function is to raise a \`ValueError\` (lesson [2.10](#/lesson/m2-10)). So the test must say: "I expect an error here." pytest has a tool for that:
+For bad input, the **right** behavior of this function is to raise a \`ValueError\` (lesson [2.10](#/lesson/m2-10)). So the test must say: "I expect an error here." pytest has a tool for that:
 
 \`\`\`python
 with pytest.raises(ValueError):
@@ -1103,7 +1103,7 @@ cafe/
 \`\`\`python
 ${CAFE_BUG}\`\`\`
 
-The tests (the code block below) order 6 coffees and, as a neighbour case, 5 coffees, which get no discount. The report:
+The tests (the code block below) order 6 coffees and, as a neighbor case, 5 coffees, which get no discount. The report:
 
 \`\`\`terminal
 (.venv) $ python -m pytest
@@ -1214,7 +1214,7 @@ if __name__ == "__main__":
             5: ['Makes the test client right here in the test.', 'For one or two tests this is fine. With more tests, move it into a fixture.'],
             6: ['Repeats the order that showed the bug.', 'These are the same values that you typed by hand in lesson 7.1. Forms send text, so the 6 is written as `"6"`.'],
             7: ['Looks for the total together with the words around it.', '`"18.90"` alone would also work. With the words, the test cannot be fooled by another number on the page.'],
-            10: ['The neighbour case: 17.50 is below the limit of 20.', 'It passes before and after the repair. It makes sure that the discount does not reach small orders.'],
+            10: ['The neighbor case: 17.50 is below the limit of 20.', 'It passes before and after the repair. It makes sure that the discount does not reach small orders.'],
             11: ['A new client for this test.', 'The tests do not share anything.'],
             12: ['Orders 5 coffees.', '5 times 3.50 is 17.50.'],
             13: ['The full price must be on the page.', 'No discount.']

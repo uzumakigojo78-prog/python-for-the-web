@@ -50,7 +50,7 @@ When something goes wrong, it is tempting to change random things and hope. That
 2. **Read the error from the bottom up.** The last line names the kind of problem and gives a message. For a logic bug there is no error: write down instead what you expected and what you got ("expected 18.90, got 2.10").
 3. **Find the last line in YOUR code.** A Flask traceback is long, and most of it is Flask's own code. Look for the lowest line that comes from **your** file, such as \`app.py\`. That is where to start.
 4. **Form one guess.** Say it as a sentence: *"I think \`quantity\` is text, not a number."* One guess at a time.
-5. **Test the guess** without changing the program's behaviour: print the value, log it, or look at it in a debugger. Now you **know** instead of guessing.
+5. **Test the guess** without changing the program's behavior: print the value, log it, or look at it in a debugger. Now you **know** instead of guessing.
 6. **Change one thing at a time.** Make one change, then repeat the steps from step 1. If you change three things at once and the bug disappears, you do not know which change fixed it, or whether one of them broke something else.
 7. **Confirm the fix.** Repeat your exact steps from step 1: the bug is gone. Then try the cases **around** it (a smaller number, a bigger one, an empty box), and remove the temporary prints you added.
 
@@ -296,7 +296,7 @@ app.logger.setLevel("DEBUG")
       md: `When debug mode is on and your code raises an exception, the browser does not show a plain "Internal Server Error". It shows the **Werkzeug [[debugger]]** page instead. (Werkzeug is the toolkit under Flask, lesson [4.1](#/lesson/m4-1).) In Flask 3.1 with Werkzeug 3.1 it has these parts, from top to bottom:
 
 1. A **heading** with the exception type, such as \`jinja2.exceptions.TemplateNotFound\`, and under it the **message**.
-2. **Traceback (most recent call last)**: the same frames as in the terminal, oldest first. Frames from installed packages are shown in grey; frames from your own files stand out. **Click a frame** to see a few lines of code before and after it.
+2. **Traceback (most recent call last)**: the same frames as in the terminal, oldest first. Frames from installed packages are shown in gray; frames from your own files stand out. **Click a frame** to see a few lines of code before and after it.
 3. A **plain-text** version: click the word **Traceback** to switch to it, which is handy for copying the whole traceback into a note or a search.
 4. A friendly footer: *"Brought to you by DON'T PANIC, your friendly Werkzeug powered traceback interpreter."* Good advice.
 

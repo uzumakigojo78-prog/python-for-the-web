@@ -88,7 +88,7 @@ print(coords[-1])    # -74.01
 
 You can index, slice, check with \`in\`, and measure a tuple with \`len()\`, exactly like a list. The big difference is that a tuple is **[[immutable]]**: once created, you cannot append to it, remove items, or overwrite \`coords[0]\`.
 
-Why would anyone want a collection they cannot change? Because some things belong together as a fixed package: a pair of coordinates, a date \`(2026, 5, 14)\`, or a colour \`(255, 120, 0)\`. Making it a tuple tells both Python and human readers: "this group should stay fixed; catch me if I try to edit it by accident."
+Why would anyone want a collection they cannot change? Because some things belong together as a fixed package: a pair of coordinates, a date \`(2026, 5, 14)\`, or a color \`(255, 120, 0)\`. Making it a tuple tells both Python and human readers: "this group should stay fixed; catch me if I try to edit it by accident."
 
 :::note A one-item tuple needs a trailing comma
 Parentheses are also used in math like \`(2 + 3)\`, so \`(42)\` is an integer, not a tuple. To make a tuple with one item, include a comma: \`single = (42,)\`.
