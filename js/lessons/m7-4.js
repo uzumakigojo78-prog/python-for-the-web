@@ -1946,7 +1946,7 @@ That is all. When \`python-dotenv\` is installed, the \`flask\` command loads \`
 
 - A variable that you set in the terminal wins over the one in the file.
 - It works for the \`flask\` command. If you start the app with \`python app.py\`, the file is read too late for our check, and the app stops. So use \`flask --app app run --debug\`.
-- On a host you normally do not use a \`.env\` file. You type the variable into the host's settings page (lesson 7.5).
+- On a host you normally do not use a \`.env\` file. You set the variable on the host's settings page or in a file that belongs to the host (lesson 7.5).
 
 :::warn Never commit .env
 The file exists to keep the key **out** of Git. Your \`.gitignore\` must contain the line \`.env\` **before** your first commit (lesson [7.3](#/lesson/m7-3)). If a key was ever committed and pushed, treat it as known to strangers, and make a new key. Deleting the file later is not enough, because Git keeps the old versions.
