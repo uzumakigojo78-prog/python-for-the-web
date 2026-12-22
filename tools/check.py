@@ -10,6 +10,8 @@ What it checks:
   * project / exercise solutions run (and match their `output` when given)
   * each "common mistake" raises the error type named on its error's last line
     (dotted names such as json.decoder.JSONDecodeError are accepted)
+  * pytest examples (run: { pytest: true }) run with real pytest in a temp folder;
+    the report, or the passed/failed counts, must match the lesson
   * JavaScript code (main, project, exercise starter/solution, mistakes' fixed
     code) passes `node --check`; mistakes' own code may be broken on purpose
   * live previews: css/javascript previews have previewWith; html previews get a
@@ -27,6 +29,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -80,6 +83,22 @@ def strings(obj):
 
 def norm(s: str) -> str:
     return "\n".join(line.rstrip() for line in s.replace("\r\n", "\n").strip("\n").split("\n"))
+
+
+def is_pytest(code) -> bool:
+    return bool(code) and code.get("lang") == "python" and isinstance(code.get("run"), dict) and bool(code["run"].get("pytest"))
+
+
+def norm_pytest(s: str) -> str:
+    """A pytest report without the parts that differ from run to run or from computer to computer:
+    times, versions, folders, and the number of = and _ signs that fill a line."""
+    s = re.sub(r"\bin [\d.]+s( \([\d:]+\))?", "in 0.00s", norm(s))
+    s = re.sub(r"^platform .*$", "platform *", s, flags=re.M)
+    s = re.sub(r"^rootdir: .*$", "rootdir: *", s, flags=re.M)
+    s = re.sub(r"^=+ (.*?) =+$", r"=== \1 ===", s, flags=re.M)
+    s = re.sub(r"^_{2,} (.*?) _{2,}$", r"___ \1 ___", s, flags=re.M)
+    s = re.sub(r" +(\[ *\d+%\])$", r" \1", s, flags=re.M)
+    return re.sub(r"0x[0-9a-fA-F]+", "0x*", s)
 
 
 def js_syntax(src: str, workdir: Path) -> str | None:
@@ -280,6 +299,59 @@ def main(argv):
                 W(f"{label}: Flask example has no `requests`; only GET / was checked")
             return r
 
+        def run_pytest(label, code, changed=None):
+            """Write the files to an empty folder and run "python -m pytest" there. Returns (exit code, counts, report)."""
+            venv_py = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+            counts["py_runs"] += 1
+            wd = tmp / f"{lid}-{label}"
+            wd.mkdir(parents=True)
+            files = {code.get("file") or "test_main.py": code["src"], **(code["run"].get("files") or {}), **(changed or {})}
+            for name, text in files.items():
+                (wd / name).parent.mkdir(parents=True, exist_ok=True)
+                (wd / name).write_text(text, encoding="utf-8")
+            env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST", "PYTHON")) and k != "DATABASE_URL"}
+            env.update(COLUMNS="80", PYTHONUTF8="1")
+            try:
+                res = subprocess.run([str(venv_py), "-m", "pytest", *shlex.split(code["run"].get("args") or "")], cwd=wd, env=env,
+                                     stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", timeout=60)
+            except subprocess.TimeoutExpired:
+                return -1, {}, "TIMEOUT (the tests did not finish in 60 s)"
+            report = res.stdout + res.stderr
+            last = next((ln for ln in reversed(res.stdout.splitlines()) if re.search(r" in [\d.]+s", ln)), "")
+            found = {w.rstrip("s") if w.startswith("error") else w: int(n)
+                     for n, w in re.findall(r"(\d+) (passed|failed|errors?|skipped)\b", last)}
+            return res.returncode, found, report
+
+        def check_pytest(label, code, expected=None, expect_error=None):
+            """code.run = {pytest: true, ...}: compare the report (output), the counts (run.expect), or require that all tests pass."""
+            if not (ROOT / ".venv").exists():
+                P(f"{label}: pytest example not run: create the venv first (see check_flask)")
+                return None
+            exit_code, found, report = run_pytest(label, code)
+            want = code["run"].get("expect")
+            tail = "\n      " + "\n      ".join(report.strip().splitlines()[-25:])
+            if want is not None and {k: v for k, v in want.items() if v} != found:
+                P(f"{label}: expected {want}, pytest reported {found}{tail}")
+            if expected is not None and norm_pytest(report) != norm_pytest(expected):
+                P(f"{label}: pytest report mismatch\n--- expected ---\n{norm_pytest(expected)}\n--- actual ---\n{norm_pytest(report)}\n---")
+            if expect_error and not expect_error.strip().startswith("("):
+                # Every line the lesson shows must be in the real report, in the same order. "..." stands for anything.
+                rest = iter(norm_pytest(report).splitlines())
+                for line in filter(None, (ln.strip() for ln in norm_pytest(expect_error).splitlines())):
+                    if line == "...":
+                        continue
+                    pattern = ".*".join(re.escape(part) for part in line.split("..."))
+                    if not any(re.fullmatch(pattern, ln.strip()) for ln in rest):
+                        P(f"{label}: this line is not in the real pytest report (or not in this order): {line}{tail}")
+                        break
+            elif want is None and expected is None and exit_code != 0:
+                P(f"{label}: all tests should pass, but pytest reported {found}{tail}")
+            if code["run"].get("fixed"):
+                exit_code, found, report = run_pytest(label + "-after-fix", code, code["run"]["fixed"])
+                if exit_code != 0 or not found.get("passed"):
+                    P(f"{label}: with run.fixed all tests should pass, but pytest reported {found}\n      " + report.strip()[-900:])
+            return None
+
         def check_run(label, code, expected=None, expect_error=None, trace=False):
             if code and code.get("lang") == "sql" and code.get("test") is not False and (code.get("run") or expect_error or expected is not None):
                 return check_sql(label, code, expected, expect_error)
@@ -287,6 +359,8 @@ def main(argv):
                 return None
             if code.get("flask"):
                 return check_flask(label, code, expect_error=expect_error)
+            if is_pytest(code):
+                return check_pytest(label, code, expected, expect_error)
             counts["py_runs"] += 1
             job = {"src": code["src"], "stdin": code.get("stdin") or [], "files": code.get("files") or {},
                    "trace": trace}
@@ -323,7 +397,9 @@ def main(argv):
                 check_run(f"section{si + 1}", sc, sc.get("output"))
         for mi, m in enumerate(L.get("mistakes") or []):
             mc, err = m.get("code") or {}, (m.get("error") or "").strip()
-            if mc.get("lang") in ("python", "sql") and EXC_LINE.match(err.split("\n")[-1].strip()):
+            if is_pytest(mc):
+                check_run(f"mistake{mi + 1}", mc, expect_error=m.get("error"))
+            elif mc.get("lang") in ("python", "sql") and EXC_LINE.match(err.split("\n")[-1].strip()):
                 check_run(f"mistake{mi + 1}", m["code"], expect_error=m["error"])
             if m.get("fixed"):
                 check_run(f"mistake{mi + 1}-fixed", m["fixed"])
@@ -363,6 +439,8 @@ def main(argv):
         if L.get("exercise"):
             E = L["exercise"]
             check_run("exercise-solution", E.get("solution"), E.get("output"))
+            if is_pytest(E.get("starter")):   # without run.expect, the starter's tests must all pass
+                check_run("exercise-starter", E["starter"])
 
     shutil.rmtree(tmp, ignore_errors=True)
 

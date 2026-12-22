@@ -174,6 +174,44 @@ code: {
   websites cannot be reached. `<script src="{{ url_for('static', filename='app.js') }}" defer></script>` works too.
 - **Passwords:** `from werkzeug.security import generate_password_hash, check_password_hash` works in the lab.
 
+## pytest runner (Module 7 onwards)
+
+A python code object whose `run` is an object with `pytest: true` is run with **real pytest** instead of as a program. The page shows an
+editor with one tab per file, a box for options, a **Run tests** button, pytest's normal text report, and a **Reset all files** button.
+
+```js
+code: {
+  lang: 'python',
+  file: 'test_shipping.py',                    // the file that src is saved as: a test file, or conftest.py
+  src: `from shipping import shipping_cost ...`,
+  run: {
+    pytest: true,
+    args: '-v',                                // optional: options after "python -m pytest"
+    files: {                                   // all other files of the project, shown as editable tabs
+      'shipping.py': `...`,
+      'templates/index.html': `...`
+    },
+    expect: { failed: 1, passed: 2 },          // optional: the exact counts (passed, failed, error, skipped)
+    fixed: { 'shipping.py': `...` }            // optional: changed files; with them, all tests must pass
+  },
+  output: `...`,                               // sections only: the real report (main code, project, exercise: their usual `output`)
+  notes: { ... }
+}
+```
+
+- It works for `code`, `sections[].code`, `project.code` and `exercise.starter`. In `exercise.solution` and in `mistakes[].code` / `fixed` the code is
+  shown without a runner, but the checker runs it.
+- **The browser** (`PyRunner.runPytest` in `js/pyrunner.js`) installs Pyodide's own pytest, and Flask and Flask-SQLAlchemy when a file imports them.
+  Every press of Run tests starts fresh: an empty folder, no old modules, no old environment variables, no old SQLite file. Do not set `flask: true` as well.
+- **The checker** runs `python -m pytest` from `.venv` in an empty temp folder, 80 columns wide. It compares the report with `output` (times, versions,
+  folders and the length of `===` lines are ignored) and the counts with `expect`. With neither, all tests must pass.
+- **Mistakes:** every line of `error` must be in the real report, in the same order. A line `...` is ignored, and `...` inside a line stands for any text.
+  For a mistake without an error, start `error` with `(` and give `expect`.
+- The checker cannot see reports that you type inside `md` text (for example for `-q`). Copy those from a real run.
+- The browser has an older Python and pytest, so messages can differ a little from the ones on your computer. The report is made as wide as
+  its box (40 to 79 characters), so the last part of a `FAILED ...` summary line may be cut. Press Run twice there, and once after an edit.
+- `tools/browser/labtests.js` tests only Flask labs, not pytest examples.
+
 ## SQL playground and databases (Module 5 onwards)
 
 A code object with `lang: 'sql'` and `run: true` becomes a **SQL playground**: the learner edits the SQL and clicks Run; it runs in a real SQLite database in the browser. Every Run starts from an empty database, then runs `setup` (hidden from the learner), then the learner's SQL.

@@ -358,6 +358,7 @@
   function runner(code, title) {
     const id = 'rn' + (++uid);
     RUNNERS[id] = code;
+    if (isPytest(code)) return pytestRunner(id, code, title);
     const usesInput = /\binput\s*\(/.test(code.src);
     return `<div class="runner" id="${id}">
       <div class="runner-head"><span>${esc(title || 'Run it here')}</span><small>Edit the code, then press Run. Nothing to install.</small></div>
@@ -367,6 +368,32 @@
       <pre class="runner-out" aria-live="polite" aria-label="Program output"><span class="muted">Output will appear here.</span></pre>
     </div>`;
   }
+  // code.run = { pytest: true, args: '-v', files: {...} }: the same runner, with one tab per file and an options box.
+  // mountRunner() below runs it with PyRunner.runPytest().
+  const isPytest = c => !!(c && c.lang === 'python' && c.run && c.run.pytest);
+  const pytestFiles = c => ({ [c.file || 'test_main.py']: c.src.replace(/\n$/, ''), ...(c.run.files || {}) });
+  function pytestRunner(id, code, title) {
+    const names = Object.keys(pytestFiles(code));
+    return `<div class="runner" id="${id}">
+      <div class="runner-head"><span>${esc(title || 'Run the tests')}</span><small>Real pytest, running in your browser. Every file can be edited.</small></div>
+      <div class="lab-files" role="tablist" aria-label="Project files">${names.map((f, i) => `<button type="button" role="tab" data-file="${esc(f)}" aria-selected="${i === 0}">${esc(f)}</button>`).join('')}</div>
+      <div class="editor-wrap"><pre aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor for ${esc(names[0])}. Press Escape, then Tab, to leave the editor.">${esc(code.src.replace(/\n$/, ''))}</textarea></div>
+      <div class="runner-stdin"><label for="${id}-in">Options after <code>python -m pytest</code> (for example -v)</label><textarea id="${id}-in" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(code.run.args || '')}</textarea></div>
+      <div class="runner-bar"><button class="btn small" type="button" data-run>Run tests</button><button class="btn small secondary" type="button" data-reset>Reset all files</button><span class="runner-status" aria-live="polite"></span></div>
+      <pre class="runner-out" aria-live="polite" aria-label="pytest output"><span class="muted">The pytest report will appear here.</span></pre>
+    </div>`;
+  }
+  // One sentence that says what the report means, from pytest's counts and exit code.
+  function pytestVerdict(r) {
+    const n = (k, w) => (r[k] ? [`${r[k]} ${w}`] : []);
+    const parts = [...n('failed', 'failed'), ...n('error', r.error === 1 ? 'error' : 'errors'), ...n('passed', 'passed'), ...n('skipped', 'skipped')].join(', ');
+    if (r.code === 0) return parts ? `Result: ${parts}. No test failed.` : 'Finished.';
+    if (r.code === 5) return 'pytest found no tests to run. Check the file name (test_*.py), the function names (test_*), and the options.';
+    if (r.code === 4) return 'pytest did not understand the options. Read the message above.';
+    if (r.failed || r.error) return `Result: ${parts}. Look for the lines that start with E.`;
+    return 'pytest stopped early. Read the last lines of the report.';
+  }
+
   /* ---------------- live web playground (HTML / CSS / JavaScript) ---------------- */
   // code.preview: true shows an editor + a live result in a sandboxed frame.
   // For css or javascript, code.previewWith holds the HTML the style/script applies to.
@@ -432,8 +459,18 @@
   function mountRunner(el) {
     const code = RUNNERS[el.id];
     const ta = $('.editor-wrap textarea', el), hl = $('.editor-wrap pre code', el), out = $('.runner-out', el), status = $('.runner-status', el);
+    // pytest runner: several files share one editor. files holds their text, current is the one on screen.
+    const pt = isPytest(code), files = pt ? pytestFiles(code) : null;
+    let current = pt ? Object.keys(files)[0] : '';
+    const langOf = f => (/\.html$/.test(f) ? 'html' : /\.css$/.test(f) ? 'css' : 'python');
+    const show = f => {
+      current = f; ta.value = files[f]; sync();
+      ta.setAttribute('aria-label', `Code editor for ${f}. Press Escape, then Tab, to leave the editor.`);
+      $$('.lab-files button', el).forEach(b => b.setAttribute('aria-selected', b.dataset.file === f));
+    };
     const sync = () => {
-      hl.innerHTML = H.highlightLines(ta.value, 'python').join('\n') + '\n';
+      if (pt) files[current] = ta.value;
+      hl.innerHTML = H.highlightLines(ta.value, langOf(current)).join('\n') + '\n';
       const rows = ta.value.split('\n').length; ta.style.height = 'auto'; ta.style.height = Math.max(160, rows * 23 + 30) + 'px';
       hl.parentElement.scrollLeft = ta.scrollLeft;
     };
@@ -455,7 +492,14 @@
       if (e.key !== 'Tab') escPressed = false;
     });
     sync();
-    $('[data-reset]', el).addEventListener('click', () => { ta.value = code.src.replace(/\n$/, ''); sync(); out.innerHTML = '<span class="muted">Output will appear here.</span>'; });
+    if (pt) {
+      $$('.lab-files button', el).forEach(b => b.addEventListener('click', () => show(b.dataset.file)));
+      $('.runner-stdin textarea', el).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('[data-run]', el).click(); } });
+    }
+    $('[data-reset]', el).addEventListener('click', () => {
+      if (pt) { Object.assign(files, pytestFiles(code)); show(current); $('.runner-stdin textarea', el).value = code.run.args || ''; out.innerHTML = '<span class="muted">The pytest report will appear here.</span>'; status.textContent = 'All files are back to the original.'; return; }
+      ta.value = code.src.replace(/\n$/, ''); sync(); out.innerHTML = '<span class="muted">Output will appear here.</span>';
+    });
     $('[data-run]', el).addEventListener('click', async () => {
       const btn = $('[data-run]', el); btn.disabled = true; out.textContent = '';
       const stdinEl = $('.runner-stdin textarea', el);
@@ -464,6 +508,20 @@
       const write = (t, err) => { any = true; const s = document.createElement('span'); if (err) s.className = 'err'; s.textContent = t; out.appendChild(s); out.scrollTop = 1e6; };
       try {
         await new Promise(r => setTimeout(r, 30));
+        if (pt) {
+          // The report is as wide as the box, so its lines do not wrap: at most 79 characters, like a Windows terminal.
+          // pytest ignores a width below 40, so on a narrow phone the text gets a little smaller instead.
+          const fits = () => {
+            const probe = document.createElement('span'); probe.textContent = '='.repeat(10); out.replaceChildren(probe);
+            const n = Math.floor((out.clientWidth - 28 - 8) / (probe.getBoundingClientRect().width / 10));   // 28: padding, 8: scrollbar
+            out.replaceChildren(); return n;
+          };
+          out.style.fontSize = ''; if (fits() < 40) out.style.fontSize = '0.74rem';
+          const r = await window.PyRunner.runPytest(files, stdin.join(' '), m => (status.textContent = m), Math.max(40, Math.min(79, fits())));
+          for (const line of r.text.split(/(?<=\n)/)) write(line, /^(E  |FAILED |ERROR )/.test(line));
+          out.scrollTop = 0; status.textContent = pytestVerdict(r);
+          return;
+        }
         await window.PyRunner.run(ta.value, stdin, code.files || {}, write, m => (status.textContent = m));
         if (!any) out.innerHTML = '<span class="muted">(The program ran and printed nothing.)</span>';
         status.textContent = 'Finished.';
@@ -604,7 +662,7 @@
 
     S('analogy', 'Picture it', L.analogy && `<div class="analogy"><span class="glyph" aria-hidden="true">${L.analogy.icon || '💡'}</span><div>${md(L.analogy.md || L.analogy)}</div></div>`);
     S('explain', 'The idea in plain English', md(L.explain) + (L.diagram ? diagram(L.diagram) : ''));
-    (L.sections || []).forEach((s, i) => S('more' + i, s.h, (s.md ? md(s.md) : '') + (s.tabs ? tabs(s.tabs, t => md(t.md)) : '') + (s.code ? codeBlock(s.code, { annotated: true }) + (s.code.notes ? `<details class="hint"><summary>Show all the notes as a list</summary>${breakdown(s.code)}</details>` : '') + (isFlask(s.code) ? `<details class="hint"><summary>Run this step here (all its files are included)</summary>${window.FlaskLab.render(s.code, s.h)}</details>` : '') : '') + (s.diagram ? diagram(s.diagram) : '')));
+    (L.sections || []).forEach((s, i) => S('more' + i, s.h, (s.md ? md(s.md) : '') + (s.tabs ? tabs(s.tabs, t => md(t.md)) : '') + (s.code ? codeBlock(s.code, { annotated: true }) + (s.code.notes ? `<details class="hint"><summary>Show all the notes as a list</summary>${breakdown(s.code)}</details>` : '') + (isFlask(s.code) ? `<details class="hint"><summary>Run this step here (all its files are included)</summary>${window.FlaskLab.render(s.code, s.h)}</details>` : '') + (isPytest(s.code) ? runner(s.code) : '') : '') + (s.diagram ? diagram(s.diagram) : '')));
     if (code) {
       S('code', 'The code', `<p>${isPy ? 'Here is the complete program.' : 'Here is the complete example.'} <strong>Hover over, click, or tab to a line</strong> to see what it does.</p>` + codeSection(L, code));
       S('breakdown', 'Line by line', `<p>What each line does, and why it needs to be there.</p>` + breakdown(code));
@@ -614,7 +672,8 @@
       if (isSql(mainCode)) S('try-run', 'Run it yourself', `<p>This is a real SQLite database running in your browser. Change a value or a condition, predict the result, then press <strong>Run SQL</strong>.</p>` + window.SqlRunner.render(mainCode, 'Run the SQL'));
       if (isFlask(mainCode)) S('try-run', 'Run your Flask app', `<p>This is your real Flask app, running inside your browser. Press <strong>Run app</strong>, then visit pages with the address bar, click links, and submit forms. Every request appears in the server log, like the terminal on your own computer.</p>` + window.FlaskLab.render(mainCode, 'Run ' + (mainCode.file || 'app.py')));
       if (isPlayable(mainCode)) S('try-run', 'Try it live', `<p>Change something (a word, a colour, a number) and watch the result update. Predict what will happen first, then check.</p>` + playground(mainCode, mainCode.file ? 'Edit ' + mainCode.file : 'Try it live'));
-      if (isPy && mainCode.run) S('try-run', 'Run it yourself', `<p>This is real Python running in your browser. Change something (a name, a number), predict what will happen, then press <strong>Run</strong> to check your prediction.</p>` + runner(mainCode, mainCode.file ? 'Run ' + mainCode.file : 'Run it here'));
+      if (isPytest(mainCode)) S('try-run', 'Run the tests yourself', `<p>This is real pytest running in your browser. Every file has a tab. Change something in the app or in a test, predict which tests will fail, then press <strong>Run tests</strong> to check your prediction.</p>` + runner(mainCode));
+      else if (isPy && mainCode.run) S('try-run', 'Run it yourself', `<p>This is real Python running in your browser. Change something (a name, a number), predict what will happen, then press <strong>Run</strong> to check your prediction.</p>` + runner(mainCode, mainCode.file ? 'Run ' + mainCode.file : 'Run it here'));
     }
     S('mistakes', 'Common mistakes', (L.mistakes || []).length ? `<p>Errors are clues, not failures. Every programmer sees these messages daily. Learn to recognize them and they stop being scary.</p>` + L.mistakes.map(m => `
       <details class="mistake"><summary>${inline(m.title)}</summary><div class="m-body">${md(m.md)}

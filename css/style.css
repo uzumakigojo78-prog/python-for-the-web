@@ -116,6 +116,8 @@ h4 { font-size: 1.05rem; margin: 1.4em 0 0.4em; }
 p { margin: 0 0 1em; }
 ul, ol { padding-left: 1.4em; margin: 0 0 1em; }
 li { margin: 0.25em 0; }
+/* The code font can draw == and != as one joined sign. Beginners must see the real characters. */
+code, kbd, pre, textarea, .b-code, .vars, .err-block, .output-block, .runner-out { font-variant-ligatures: none; }
 code { font-family: var(--font-code); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--rule); padding: 0.05em 0.35em; border-radius: 4px; }
 kbd { font-family: var(--font-code); font-size: 0.85em; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 0.35em; background: var(--paper-2); }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5em 0; }
