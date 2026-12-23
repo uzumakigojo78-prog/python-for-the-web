@@ -86,7 +86,7 @@ You never need to use Werkzeug or Jinja directly to get started. Flask wraps the
 | Framework | In one sentence | Good for |
 |---|---|---|
 | **Flask** | A small core that does routing and responses, and lets you add the rest when you need it. | Learning, small and medium apps, prototypes |
-| **[[Django|django]]** | "Batteries included": it ships with a database layer, user accounts, and an admin site, and expects you to follow its project layout. | Large, traditional websites with many built-in features |
+| **[[Django|django]]** | "Batteries included": it ships with a database layer, user accounts, and an admin site, and expects you to follow its project layout. | Websites that need accounts, a database, and pages for editing content from day one |
 | **[[FastAPI|fastapi]]** | A modern framework focused on building [[APIs|api]] that return [[JSON|json]], with automatic documentation and type hints. | APIs for apps and other programs |
 
 None of them is "the best". They are different tools. A small framework does not do everything a big one does out of the box, and that is exactly what makes it friendly to learn.
