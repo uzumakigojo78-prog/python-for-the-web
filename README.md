@@ -16,9 +16,11 @@ A free, beginner-friendly course that teaches Python web development from the ve
 | 7. Making It Real | 5 | Debugging, testing, Git, security, free hosting |
 | 8. What's Next | 2 | FastAPI and Django, and where to go from here |
 
-## Run it
+## Use it
 
-Open `index.html` in a browser. That is all.
+**Online:** <https://uzumakigojo78-prog.github.io/python-for-the-web/>
+
+**On your computer:** download this repository and open `index.html` in a browser. That is all.
 
 The first time you run code, the page downloads Python (Pyodide) and fonts, so you need an internet connection. After that, everything you type runs inside your browser and nothing you write is sent anywhere.
 
