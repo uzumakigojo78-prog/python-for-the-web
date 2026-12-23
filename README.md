@@ -59,3 +59,9 @@ The checker runs every Python example with real Python and compares the printed 
 
 - The Windows steps in lesson 1.1 follow python.org's current installer. Re-check them by about October 2027, or sooner if python.org changes the installer.
 - Free-hosting details in lesson 7.5 and library versions in lesson 8.1 change over time and were last checked in December 2026.
+
+## License
+
+The course is under the [MIT License](LICENSE): you may use, copy, change and share it, as long as you keep the copyright notice.
+
+The files in `wheels/` are copies of other open-source projects (Flask, Flask-SQLAlchemy, Werkzeug, Jinja, Click, ItsDangerous and Blinker). They keep their own licenses, which are included inside those files.
